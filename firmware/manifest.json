@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated": "2026-12-03T00:28:54Z",
+  "generated": "2026-12-03T03:08:45Z",
   "images": [
     {
       "type": "arc4",
@@ -123,6 +123,18 @@
       "notes": ""
     },
     {
+      "type": "arc4",
+      "typeId": 2,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-arc4-0.5.2.bin",
+      "size": 4350,
+      "crc16": "3FF0",
+      "leds": 0,
+      "notes": ""
+    },
+    {
       "type": "arc8",
       "typeId": 11,
       "mcu": "attiny1626",
@@ -143,6 +155,18 @@
       "file": "tile-arc8-0.5.1.bin",
       "size": 4376,
       "crc16": "3187",
+      "leds": 0,
+      "notes": ""
+    },
+    {
+      "type": "arc8",
+      "typeId": 11,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-arc8-0.5.2.bin",
+      "size": 4376,
+      "crc16": "2C2D",
       "leds": 0,
       "notes": ""
     },
@@ -171,6 +195,18 @@
       "notes": ""
     },
     {
+      "type": "bar16",
+      "typeId": 22,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-bar16-0.5.2.bin",
+      "size": 9772,
+      "crc16": "C6C4",
+      "leds": 0,
+      "notes": ""
+    },
+    {
       "type": "buzz1",
       "typeId": 23,
       "mcu": "attiny1626",
@@ -191,6 +227,18 @@
       "file": "tile-buzz1-0.5.1.bin",
       "size": 5270,
       "crc16": "1F42",
+      "leds": 0,
+      "notes": ""
+    },
+    {
+      "type": "buzz1",
+      "typeId": 23,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-buzz1-0.5.2.bin",
+      "size": 5270,
+      "crc16": "F6A7",
       "leds": 0,
       "notes": ""
     },
@@ -315,6 +363,18 @@
       "notes": ""
     },
     {
+      "type": "disp1",
+      "typeId": 16,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-disp1-0.5.2.bin",
+      "size": 9260,
+      "crc16": "2326",
+      "leds": 0,
+      "notes": ""
+    },
+    {
       "type": "disp2",
       "typeId": 18,
       "mcu": "attiny1626",
@@ -431,6 +491,30 @@
       "file": "tile-disp2-0.5.1.bin",
       "size": 13000,
       "crc16": "0BDD",
+      "leds": 0,
+      "notes": ""
+    },
+    {
+      "type": "disp2",
+      "typeId": 18,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-disp2-0.5.2.bin",
+      "size": 13000,
+      "crc16": "EA71",
+      "leds": 0,
+      "notes": ""
+    },
+    {
+      "type": "disp3",
+      "typeId": 24,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-disp3-0.5.2.bin",
+      "size": 9246,
+      "crc16": "197E",
       "leds": 0,
       "notes": ""
     },
@@ -555,6 +639,18 @@
       "notes": ""
     },
     {
+      "type": "enc1",
+      "typeId": 9,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-enc1-0.5.2.bin",
+      "size": 4604,
+      "crc16": "6E21",
+      "leds": 0,
+      "notes": ""
+    },
+    {
       "type": "mx1",
       "typeId": 4,
       "mcu": "attiny1626",
@@ -671,6 +767,18 @@
       "file": "tile-mx1-led1-0.5.1.bin",
       "size": 5896,
       "crc16": "02EA",
+      "leds": 1,
+      "notes": ""
+    },
+    {
+      "type": "mx1",
+      "typeId": 4,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-mx1-led1-0.5.2.bin",
+      "size": 5896,
+      "crc16": "48DD",
       "leds": 1,
       "notes": ""
     },
@@ -795,6 +903,18 @@
       "notes": ""
     },
     {
+      "type": "mx3",
+      "typeId": 8,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-mx3-led3-0.5.2.bin",
+      "size": 5968,
+      "crc16": "2CB5",
+      "leds": 3,
+      "notes": ""
+    },
+    {
       "type": "mx4",
       "typeId": 10,
       "mcu": "attiny1626",
@@ -911,6 +1031,18 @@
       "file": "tile-mx4-led4-0.5.1.bin",
       "size": 6020,
       "crc16": "522A",
+      "leds": 4,
+      "notes": ""
+    },
+    {
+      "type": "mx4",
+      "typeId": 10,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-mx4-led4-0.5.2.bin",
+      "size": 6020,
+      "crc16": "ADA2",
       "leds": 4,
       "notes": ""
     },
@@ -1035,6 +1167,18 @@
       "notes": ""
     },
     {
+      "type": "mx6rgb",
+      "typeId": 7,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-mx6rgb-led6-0.5.2.bin",
+      "size": 6056,
+      "crc16": "AFA9",
+      "leds": 6,
+      "notes": ""
+    },
+    {
       "type": "mx9rgb",
       "typeId": 3,
       "mcu": "attiny1626",
@@ -1151,6 +1295,18 @@
       "file": "tile-mx9rgb-led9-0.5.1.bin",
       "size": 6063,
       "crc16": "109D",
+      "leds": 9,
+      "notes": ""
+    },
+    {
+      "type": "mx9rgb",
+      "typeId": 3,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-mx9rgb-led9-0.5.2.bin",
+      "size": 6063,
+      "crc16": "5509",
       "leds": 9,
       "notes": ""
     },
@@ -1275,6 +1431,18 @@
       "notes": ""
     },
     {
+      "type": "screenkey1",
+      "typeId": 17,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-screenkey1-0.5.2.bin",
+      "size": 12948,
+      "crc16": "B36A",
+      "leds": 0,
+      "notes": ""
+    },
+    {
       "type": "seg2",
       "typeId": 20,
       "mcu": "attiny1626",
@@ -1299,6 +1467,18 @@
       "notes": ""
     },
     {
+      "type": "seg2",
+      "typeId": 20,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-seg2-0.5.2.bin",
+      "size": 8603,
+      "crc16": "0835",
+      "leds": 0,
+      "notes": ""
+    },
+    {
       "type": "seg4",
       "typeId": 21,
       "mcu": "attiny1626",
@@ -1319,6 +1499,18 @@
       "file": "tile-seg4-0.5.1.bin",
       "size": 8665,
       "crc16": "2D62",
+      "leds": 0,
+      "notes": ""
+    },
+    {
+      "type": "seg4",
+      "typeId": 21,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-seg4-0.5.2.bin",
+      "size": 8665,
+      "crc16": "B642",
       "leds": 0,
       "notes": ""
     },
@@ -1429,12 +1621,24 @@
       "crc16": "8364",
       "leds": 0,
       "notes": ""
+    },
+    {
+      "type": "stick1",
+      "typeId": 19,
+      "mcu": "attiny1626",
+      "fw": "0.5.2",
+      "proto": 1,
+      "file": "tile-stick1-0.5.2.bin",
+      "size": 4522,
+      "crc16": "990A",
+      "leds": 0,
+      "notes": ""
     }
   ],
   "main": {
-    "fw": "0.5.1",
-    "build": "697d37e",
-    "file": "bb_main-0.5.1.uf2",
+    "fw": "0.5.2",
+    "build": "2602b5f",
+    "file": "bb_main-0.5.2.uf2",
     "size": 332800,
     "proto": 1,
     "notes": ""

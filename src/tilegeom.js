@@ -26,6 +26,7 @@ const TYPES = {
   disp1:      { cols: 1, shape: 'square', name: 'Display' },
   screenkey1: { cols: 1, shape: 'square', name: 'Screen key' },
   disp2:      { cols: 1, shape: 'square', name: 'Colour display' },
+  disp3:      { cols: 1, shape: 'square', name: 'Display (8 rows)' },
   seg2:       { cols: 1, shape: 'square', name: '2-digit display' },
   seg4:       { cols: 1, shape: 'square', name: '4-digit display' },
   bar16:      { cols: 1, shape: 'square', name: '16-LED bar' },
