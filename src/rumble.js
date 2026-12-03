@@ -67,14 +67,18 @@ export function decodeXinputOut(data) {
 // Every helper below works on one kind and carries the others through
 // untouched — a legend helper that dropped a code's LED entries would be a
 // map edit nobody asked for.
-export const isLedEntry = (e) => e != null && typeof e === 'object' && ('btn' in e || 'led' in e || 'rgb' in e);
+export const isLedEntry = (e) => e != null && typeof e === 'object' && !('count' in e) && ('btn' in e || 'led' in e || 'rgb' in e);
 const isTileLed = (e) => 'led' in e && !('btn' in e);
 // What an LED action recolours, as one comparable key, and the target given
 // to the helpers below: a button number, or {addr, led} for a tile LED.
 const targetKey = (e) => isTileLed(e) ? `t${e.addr}.${e.led}` : `b${e.btn}`;
 const asTarget = (t) => typeof t === 'number' ? { btn: t } : { addr: t.addr, led: t.led };
 export const isTextEntry = (e) => e != null && typeof e === 'object' && !isLedEntry(e) && ('rows' in e || 'attrs' in e);
-const isLegend = (e) => !isLedEntry(e) && !isTextEntry(e);
+// A fourth kind (rev 0.60, §18.5) sets counters: {code, count[, set]}. Its
+// rules need the map's `count` section, so count.js checks it; here it is
+// only kept apart from the other three and carried through.
+const isCount = (e) => e != null && typeof e === 'object' && 'count' in e;
+const isLegend = (e) => !isLedEntry(e) && !isTextEntry(e) && !isCount(e);
 const allOf = (list) => (Array.isArray(list) ? list : []);
 
 // The section's legend entries.
@@ -119,6 +123,7 @@ export function validateBinds(list) {
   let leds = 0, texts = 0;
   for (const b of list) {
     if (!b || typeof b !== 'object') return 'rumble';
+    if (isCount(b)) continue;                  // count.js's countCheck()
     const { code } = b;
     if (!Number.isInteger(code) || code < 1 || code > RUMBLE_CODE_MAX) return 'rumble';
     if (isLedEntry(b)) {
@@ -179,6 +184,7 @@ const canonical = (list) => [
   ...allOf(list).filter(isTextEntry).sort((a, b) => a.code - b.code || a.addr - b.addr),
   ...allOf(list).filter(isLedEntry).sort((a, b) => a.code - b.code ||
     isTileLed(a) - isTileLed(b) || (a.btn ?? 0) - (b.btn ?? 0) || (a.addr ?? 0) - (b.addr ?? 0) || (a.led ?? 0) - (b.led ?? 0)),
+  ...allOf(list).filter(isCount),
 ];
 
 /**

@@ -111,6 +111,8 @@ export class ProtocolClient {
   tiles()             { return this.send('tiles'); }
   stats()             { return this.send('stats'); }
   rescan()            { return this.send('rescan'); }
+  replace(oldAddr, newAddr) { return this.send(`replace ${oldAddr} ${newAddr}`); }   // §9.2: a new tile takes a gone one's place
+  forget(addr)        { return this.send(`forget ${addr}`); }       // §9.2, rev 0.61: a tile gone for good
   bind(btn, add=false){ return this.send(add ? `bind ${btn} add` : `bind ${btn}`, { timeoutMs: 35000 }); }
   // A combo, §9.7: the next key pressed feeds exactly these buttons.
   bindCombo(btns)     { return this.send(`bind ${btns.join('+')}`, { timeoutMs: 35000 }); }
@@ -152,6 +154,10 @@ export class ProtocolClient {
     return this._disp(`disp ${addr} bar ${row} ${col} ${width} ${value}`);
   }
   dispClear(addr)     { return this._disp(`disp ${addr} clear`); }
+  // Piezo sound (§16.5), fire-and-forget like `disp`. `sound all stop` is the
+  // broadcast panic button. Volume is not here: it lives in the map.
+  soundPlay(addr, notes, repeat = 1) { return this.send(`sound ${addr} play ${notes} repeat ${repeat}`); }
+  soundStop(addr = 'all') { return this.send(`sound ${addr} stop`); }
   dispShow(addr)      { return this._disp(`disp ${addr} show`); }
   dispContrast(addr, level) { return this._disp(`disp ${addr} contrast ${level}`); }
   // One image chunk (§14.8). A picture has no commit: it goes straight at the

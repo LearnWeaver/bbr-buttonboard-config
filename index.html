@@ -3,45 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BBR Button Board</title>
+<title>Button Board setup</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>BBR Button Board</h1>
-  <a class="small" href="game.html" title="A running game that reads the board as a gamepad: a quick test of every key">Key test game</a>
-  <div id="status" class="status">Not connected</div>
-</header>
-
-<p id="unsupported" class="notice" hidden>
-  This page needs Web Serial, which is available in Chrome, Edge and Opera on
-  desktop. It will not work in Firefox or Safari.
-</p>
-
-<nav id="tabs">
-  <button data-screen="connect" class="active">Connect</button>
-  <button data-screen="configure" disabled>Configure</button>
-  <button data-screen="legends" disabled>Legends</button>
-  <button data-screen="diagnose" disabled>Diagnose</button>
-  <button data-screen="firmware" disabled>Firmware</button>
-</nav>
-
-<main id="screen"></main>
-
-<footer>
-  <span id="dirty" hidden>Unsaved changes</span>
-  <span class="footer-actions">
-    <button id="rescan" disabled title="Have the main module find every tile on the bus again. Buttons read released for a moment and display tiles clear.">Rescan tiles</button>
-    <button id="map-export" disabled title="Download the board's map as a JSON file">Export map</button>
-    <button id="map-import" disabled title="Replace the board's map with one from a file">Import map</button>
-    <input id="map-import-file" type="file" accept=".json,application/json" hidden>
-    <button id="save" disabled>Save to board</button>
-  </span>
-</footer>
-
-<script type="module" src="src/app.js"></script>
+<header><div id="top" class="wrap top"></div></header>
+<main class="wrap">
+  <p id="status" class="status" role="status" hidden></p>
+  <div id="screen"></div>
+</main>
+<script type="module" src="app/app.js"></script>
 </body>
 </html>

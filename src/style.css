@@ -264,3 +264,84 @@ button.big:not(.primary):hover { border-color:var(--accent); color:var(--accent)
 .hidrow { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
 .chord { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin-top: .5rem; }
 .sim-num { font-size: 1.4rem; margin: .2rem 0; }
+
+/* ---- Counters (§18): keys → counters → displays, and the robot ---- */
+.counters { max-width:1100px; }
+.counters .card-head h2 { margin:0; }
+.csec { margin-top:1.75rem; scroll-margin-top:.5rem; }
+.cflow { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:.4rem .6rem; align-items:stretch; margin:.75rem 0 0; }
+.cflow-box { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem; text-align:left; font:inherit; color:inherit;
+             background:var(--surface); border:1px solid var(--rule); border-radius:4px; padding:.6rem .75rem; cursor:pointer; }
+.cflow-box:hover:not(:disabled) { border-color:var(--accent); }
+.cflow-box:disabled { cursor:default; }
+.cflow-arrow { align-self:center; color:var(--muted); font-size:1.2rem; }
+.cflow-updown { grid-column:3; justify-self:center; line-height:1; }
+.cflow-box[data-goto=sec-robot] { grid-column:3; }
+.cstart { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+.cstart p { margin:.3rem 0 .6rem; }
+
+.cgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(22rem,1fr)); gap:.75rem; }
+.ccard { margin:0; display:flex; flex-direction:column; gap:.5rem; }
+.ccard-head { display:flex; align-items:center; gap:.6rem; }
+.ccard-name { font-size:1rem; font-weight:600; width:7.5rem; }
+.ccard-now { margin-left:auto; display:flex; align-items:center; gap:.35rem; }
+.ccard-now button { width:1.7rem; height:1.7rem; }
+.ccard-val { font-size:1.6rem; font-weight:600; min-width:2.6ch; text-align:center; font-variant-numeric:tabular-nums; }
+.ccard-line { display:flex; align-items:baseline; gap:.4rem; flex-wrap:wrap; }
+.ccard-line input[type=number] { width:4.2rem; }
+.ccard-what { width:6.5rem; flex:none; }
+.ccard-line .muted { flex:1; min-width:10rem; }
+.ccard-more { display:flex; flex-direction:column; gap:.4rem; border-top:1px solid var(--rule); padding-top:.5rem; }
+.ccard-foot { display:flex; align-items:center; gap:.5rem; border-top:1px solid var(--rule); padding-top:.5rem; margin-top:auto; }
+.chip.cwarn { border-color:var(--accent); color:var(--accent); }
+
+.ckeys { display:flex; gap:1.5rem; align-items:flex-start; flex-wrap:wrap; }
+.ckeys-edit { flex:1; min-width:18rem; }
+.ckey { gap:1px; padding:2px; overflow:hidden; }
+.ckey-do { font-size:.72rem; font-weight:600; line-height:1.15; white-space:nowrap; }
+.cstep { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; margin:.3rem 0; }
+.cstep input[type=number] { width:4.5rem; }
+
+.cview { display:flex; gap:1.25rem; flex-wrap:wrap; }
+.cview-rows { flex:1; min-width:20rem; }
+.crow .disprow-n { width:1.2rem; }
+.crow select { max-width:8rem; }
+.crow-bar { flex:1; }
+input.cbad { border-color:var(--risk); outline-color:var(--risk); }
+.cins { margin-top:.6rem; display:flex; flex-direction:column; gap:.35rem; }
+.cins .chip { cursor:pointer; font-family:inherit; }
+.cins .chip:hover { border-color:var(--accent); color:var(--accent); }
+.cnotes { color:var(--muted); margin-top:.5rem; }
+.cnote-bad { color:var(--risk); }
+/* A picture of a panel: dark whatever the theme, and double height is twice
+   as tall and no wider, as the tile draws it (§14.3). */
+.cmini { width:max-content; max-width:100%; overflow-x:auto; margin-top:.35rem; background:#000; padding:4px;
+         border-radius:3px; font:14px/18px ui-monospace, Menlo, monospace; }
+.cmini-row { white-space:pre; height:18px; overflow:hidden; }
+.cmini-row.dbl { height:36px; }
+.cmini-row.dbl > span { display:inline-block; transform:scaleY(2); transform-origin:0 0; }
+.cmini-room { outline:1px dotted #777; outline-offset:-3px; }
+
+.crobot { display:grid; grid-template-columns:3fr 2fr; gap:.75rem; align-items:start; }
+.crobot .card { margin:0; }
+.ccode { border-top:1px solid var(--rule); padding-top:.6rem; margin-top:.6rem; }
+@media (max-width:900px) { .crobot, .cstart { grid-template-columns:1fr; } }
+/* every key tile at once, small enough that a board of single keys fits a row */
+.ctiles { display:flex; flex-wrap:wrap; gap:1rem 1.25rem; align-items:flex-start; flex:1.4; min-width:20rem; }
+.ctile { display:flex; flex-direction:column; gap:.35rem; }
+.ctile.lost { opacity:.6; }
+.ctile .keygrid { gap:6px; }
+.ctile .ckey { width:74px; height:74px; }
+.cjob { display:flex; align-items:center; gap:.5rem; margin:.25rem 0; }
+.cjob > span { width:5.5rem; flex:none; font-size:.9rem; }
+.cjob select { flex:1; min-width:0; max-width:20rem; }
+.ckeys-edit { position:sticky; top:0; align-self:flex-start; }
+.cswatch { font:12px/18px ui-monospace, Menlo, monospace; padding:0 .45rem; border-radius:2px; }
+.cstep[data-rule] select { max-width:9rem; }
+/* a key's light rules (§18.4): a dot in the colour they give it now, a ring while none holds */
+.ckey { position:relative; }
+.clight { position:absolute; top:4px; right:4px; width:9px; height:9px; border-radius:50%;
+  border:1.5px solid var(--muted, #888); box-sizing:border-box; }
+.clight[style*="background"] { border-color:transparent; box-shadow:0 0 6px currentColor; }
+.clights .cswatch { display:inline-block; width:18px; height:18px; padding:0; vertical-align:middle;
+  border:1px solid var(--border, #555); }

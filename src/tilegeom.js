@@ -29,6 +29,7 @@ const TYPES = {
   seg2:       { cols: 1, shape: 'square', name: '2-digit display' },
   seg4:       { cols: 1, shape: 'square', name: '4-digit display' },
   bar16:      { cols: 1, shape: 'square', name: '16-LED bar' },
+  buzz1:      { cols: 1, shape: 'square', name: 'Sounder' },
   // §17: the one key is the stick's own push; the stick is drawn below it.
   stick1:     { cols: 1, shape: 'round',  name: 'Thumbstick' },
 };
@@ -54,7 +55,7 @@ export function geom(tile) {
   // other count falls back to the plain grid rather than misplacing keys.
   // An RGB build is the same TYPE with LEDs (board_mx4.h, board_mx1.h), so
   // the name comes from the LED count rather than from the table.
-  const rgb = tile.leds > 0 && t && !t.name.endsWith('RGB') ? ' RGB' : '';
+  const rgb = tile.leds > 0 && !tile.ledbar && t && !t.name.endsWith('RGB') ? ' RGB' : '';
   if (t) return { cols: Math.min(t.cols, Math.max(keys, 1)), shape: t.shape, name: t.name + rgb,
                   cells: t.cells && t.cells.length === keys ? t.cells : null };
   return { cols: Math.ceil(Math.sqrt(Math.max(keys, 1))), shape: 'square', name: tile.type };

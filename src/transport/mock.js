@@ -10,6 +10,9 @@ import { hidCheck } from '../desk.js';
 import { midiCheck, encMidiCheck } from '../midi.js';
 import { simCheck } from '../sim.js';
 import { heartbeatCheck } from '../heartbeat.js';
+import { soundCheck } from '../sound.js';
+import { withoutTile, withTilesSwapped } from '../forget.js';
+import { countCheck, initialValues, pressKey, applyCountRumble } from '../count.js';
 import { decodeXinputOut, rumblePacket, playerPacket, sdkByte, validateBinds,
          bindsOf, textsOf, isLedEntry, isTextEntry, applyLedActions, liveTileKey, mapFits } from '../rumble.js';
 import { stickAt, stickOutput, withStickAxes, withStickSide, withoutStickOutputs,
@@ -120,6 +123,19 @@ export class MockTransport {
       // what the first real stick1 reported. It rests off centre, as that one
       // did, so an uncalibrated stick visibly reads a small deflection.
       { addr: 10, type: 'stick1', uid: '5735FF', uidFull: '313756393832D65735FF'.slice(0,20), fw: '0.2.0', proto: 1, keys: 1, leds: 0, caps: 131, axes: 2, axisRaw: [31374, 31625], stick: [[0, 0]], state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [], debounce: 5 },
+      // A piezo sounder (§16): CAP_BOOTLOADER | CAP_DEBOUNCE | CAP_BUZZER = 35,
+      // no keys, and `sound` is the advertisement.
+      { addr: 11, type: 'buzz1', uid: 'B2201F', uidFull: 'B2201F00112233445566'.slice(0,20), fw: '0.4.1', proto: 1, keys: 0, leds: 0, enc: 0, caps: 35, sound: true, state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [], debounce: 20 },
+      // Four seven-segment digits (§14.11), a sixteen-LED bar (§14.12) and two digits:
+      // one-row display tiles with no keys, CAP_DISPLAY with `seg` or `ledbar`
+      // as the master reports them. The bar's LEDs are a strip too (CAP_LEDS).
+      { addr: 12, type: 'seg4', uid: '5E6400', uidFull: '5E640000112233445566'.slice(0,20), fw: '0.4.1', proto: 1, keys: 0, leds: 0, enc: 0, caps: 19, cols: 4, rows: 1, seg: true, state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [], debounce: 5 },
+      { addr: 13, type: 'bar16', uid: 'BA1600', uidFull: 'BA160000112233445566'.slice(0,20), fw: '0.4.1', proto: 1, keys: 0, leds: 16, enc: 0, caps: 23, cols: 16, rows: 1, ledbar: true, state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [], debounce: 5 },
+      // A tile that left the bus and stays in the address cache (§8.2), as an
+      // unplugged one does 3 s after it is lost: what `forget` is for.
+      { addr: 15, type: 'mx6', uid: '6A0C15', uidFull: '6A0C1500112233445566'.slice(0,20), fw: '1.0.1', proto: 1, keys: 0, leds: 0, caps: 3, state: 'cached', crcErr: 0, missed: 0, lastSeen: null, pressed: [], debounce: 5 },
+      // the two-digit twin of the seg4 above (§14.11), so both widths show
+      { addr: 14, type: 'seg2', uid: '5E6200', uidFull: '5E620000112233445566'.slice(0,20), fw: '0.4.1', proto: 1, keys: 0, leds: 0, enc: 0, caps: 19, cols: 2, rows: 1, seg: true, state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [], debounce: 5 },
     ];
     this.map = { v: 1, name: 'mock layout', bind: [
       { btn: 1, addr: 1, key: 0 }, { btn: 1, addr: 1, key: 1 }, { btn: 1, addr: 1, key: 3 }, { btn: 1, addr: 1, key: 4 },   // 2x2 group
@@ -172,6 +188,7 @@ export class MockTransport {
     this.stickPush = null;         // {angle, until}
     this.stickCal = null;          // {addr, idx, v:[lo,mid,hi, lo,mid,hi]}
     this.stickT = 0;
+    this._countInit();
     setInterval(() => this._tick(), 400);
     setInterval(() => this._stickStep(), STICK_STEP_MS);
   }
@@ -281,6 +298,9 @@ export class MockTransport {
         // A code's LED actions land at once, outside the SHOW window
         // (§8.8 rev 0.33), as lineproto.c's rumble_leds() does.
         applyLedActions(this.map, p.code, this.ledLive);
+        // and its count entries (§18.5), reset first, clearing undo
+        const cv = applyCountRumble(this.map, this.countVals, p.code);
+        if (cv) { this.countUndo = []; this._countWrite(cv); }
         this.rumbleCode = p.code;
         this._rumbleService();
       }
@@ -328,6 +348,31 @@ export class MockTransport {
     this.rumbleNextAt = now + RUMBLE_ACT_MIN_MS;
   }
 
+  // ---- counters, §18 --------------------------------------------------------
+  // count.c's state: values and the undo stack. Reset by every `map set`.
+  _countInit() {
+    this.countVals = initialValues(this.map.count);
+    this.countUndo = [];
+  }
+
+  // New values, with a `count` event for each one that changed (§18.7).
+  _countWrite(vals) {
+    for (const [name, v] of Object.entries(vals))
+      if (this.countVals[name] !== v) this._emit({ ev: 'count', name, v });
+    this.countVals = vals;
+  }
+
+  /** A press edge on (addr, key), as the bus would deliver it: what count.c does with it. */
+  pressCount(addr, key) {
+    if (this.bindPending) return;                                   // §18.3: not in bind mode
+    const t = this.tiles.find(x => x.addr === addr);
+    if (!t || t.state !== 'online') return;
+    const r = pressKey(this.map.count, this.countVals, this.countUndo, addr, key);
+    if (!r) return;
+    this.countUndo = r.undo;
+    this._countWrite(r.values);
+  }
+
   _rumbleLater(ms) {
     if (this.rumbleTimer) return;
     this.rumbleTimer = setTimeout(() => { this.rumbleTimer = null; this._rumbleService(); }, Math.max(1, ms));
@@ -335,7 +380,9 @@ export class MockTransport {
 
   _tick() {
     const t = this.tiles[Math.random() < 0.5 ? 0 : 1];
+    const before = t.pressed;
     t.pressed = Math.random() < 0.5 ? [Math.floor(Math.random() * t.keys)] : [];
+    for (const k of t.pressed) if (!before.includes(k)) this.pressCount(t.addr, k);
     for (const x of this.tiles) if (x.state === 'online') x.lastSeen = Math.floor(Math.random() * 5);
     const e = this.tiles.find(x => x.enc);
     if (e && Math.random() < 0.5) {
@@ -569,6 +616,11 @@ export class MockTransport {
           if (m.stick?.length) m.stick = m.stick.map(canonicalStick); else delete m.stick;
           const bad = validateBinds(m.rumble);
           if (bad) return err(bad);
+          // map.c (§18, rev 0.60): the count section and the rumble entries
+          // that set it, checked together since one names the other. They
+          // come back last in the canonical rumble section, below.
+          const cnt = countCheck(m);
+          if (cnt.err) return err(cnt.err, { ...(cnt.name ? { name: cnt.name } : {}), ...(cnt.addr ? { addr: cnt.addr } : {}) });
           // map.c: debounce keys are tile addresses 1..31, values 1..255 ms.
           for (const [addr, ms] of Object.entries(m.debounce ?? {}))
             if (!(+addr >= 1 && +addr <= 31) || !Number.isInteger(ms) || ms < 1 || ms > 255) return err('debounce');
@@ -596,6 +648,10 @@ export class MockTransport {
           const hb = heartbeatCheck(m.heartbeat);
           if (hb.err) return err(hb.err);
           if (hb.canonical) m.heartbeat = hb.canonical; else delete m.heartbeat;
+          // map.c: sound keys are tile addresses, each a volume 0-255 (§16.5)
+          const snd = soundCheck(m.sound);
+          if (snd.err) return err(snd.err);
+          if (snd.canonical) m.sound = snd.canonical; else delete m.sound;
           // map.c: hid keys are logical buttons, each one desk action
           // (§8.9, rev 0.49), handed back canonical; an empty one is no entry.
           const hid = hidCheck(m.hid);
@@ -620,16 +676,40 @@ export class MockTransport {
             const text = (e) => ({ code: e.code, addr: e.addr, rows: e.rows, ...((e.attrs ?? []).some(Boolean) ? { attrs: e.attrs } : {}) });
             m.rumble = [...bindsOf(m), ...m.rumble.filter(isTextEntry).map(text), ...m.rumble.filter(isLedEntry).map(led)];
           }
+          // map.c (§18, rev 0.60): the count section and the rumble entries
+          // that set it, checked together since one names the other; count
+          // entries come last in the canonical rumble section
+          if (cnt.canonical && Object.keys(cnt.canonical).length) m.count = cnt.canonical; else delete m.count;
+          if (cnt.rumble.length) m.rumble = [...(m.rumble ?? []), ...cnt.rumble];
           // §9.1: a map whose canonical form will not fit one flash record
           // is refused here rather than at `save`.
           if (!mapFits(m)) return err('line_too_long');
           this.map = m;
+          this._countInit();
           // lineproto.c: a tile reports its override, or its type's default.
           for (const t of this.tiles) t.debounce = m.debounce?.[t.addr] ?? defaultDebounce(t.type);
           return ok({ dirty: true });
         }
         return err('args');
       case 'save': this.saved = JSON.stringify(this.map); return ok({ saved: true });
+      case 'count': {                                  // §18.7
+        const vars = (this.map.count?.vars ?? []).map(v => v.name);
+        if (a.length === 0) return ok({ count: { ...this.countVals } });
+        if (a[0] === 'reset' && a.length === 1) { this._countWrite(initialValues(this.map.count)); this.countUndo = []; return ok(); }
+        if (a[0] === 'undo' && a.length === 1) {
+          if (!this.countUndo.length) return ok({ undone: false });
+          const top = this.countUndo.pop();
+          this._countWrite({ ...this.countVals, ...top });
+          return ok({ undone: true });
+        }
+        if (a[0] === 'set' && a.length === 3 && vars.includes(a[1]) && /^\d+$/.test(a[2]) && +a[2] <= 255) {
+          const max = this.map.count.vars.find(v => v.name === a[1]).max ?? 255;
+          this.countUndo = [];
+          this._countWrite({ ...this.countVals, [a[1]]: Math.min(max, +a[2]) });
+          return ok();
+        }
+        return err('args');
+      }
       case 'enc': {
         if (a[0] !== 'zero') return err('args');
         const t = this.tiles.find(x => x.enc);
@@ -817,6 +897,28 @@ export class MockTransport {
         if (!(row >= 0 && row < t.rows)) return err('args');
         return aux();
       }
+      case 'sound': {                                  // §16.5, as strict as the module
+        if (a[0] === 'all') return a.length === 2 && a[1] === 'stop' ? ok() : err('args');
+        const t = this.tiles.find(x => x.addr === +a[0]);
+        if (!t?.sound || a.length < 2) return err('args');
+        if (a[1] === 'stop') return a.length === 2 ? ok() : err('args');
+        if (a[1] === 'volume') {
+          if (a.length !== 3 || !/^\d+$/.test(a[2]) || +a[2] > 255) return err('args');
+          this.map = { ...this.map, sound: { ...(this.map.sound ?? {}), [t.addr]: +a[2] } };
+          return ok();
+        }
+        const hz = (f) => f === 0 || (f >= 100 && f <= 10000);
+        const dur = (ms) => ms >= 1 && ms <= 2550;
+        if (a[1] === 'play') {
+          const notes = (a[2] ?? '').split(',');
+          const good = (n) => /^\d+:\d+$/.test(n) && hz(+n.split(':')[0]) && dur(+n.split(':')[1]);
+          const rep = a.length === 5 && a[3] === 'repeat' && /^\d+$/.test(a[4]) && +a[4] <= 255;
+          if ((a.length !== 3 && !rep) || notes.length > 23 || !notes.every(good)) return err('args');
+          return ok();
+        }
+        return a.length === 3 && /^\d+$/.test(a[1]) && /^\d+$/.test(a[2]) && +a[1] !== 0 && hz(+a[1]) && dur(+a[2])
+          ? ok() : err('args');
+      }
       case 'led': {
         // The per-button form, `led tile` (keyed as applyLedActions keys a
         // tile LED) and `reset`/`all` touch the layer this fake keeps.
@@ -852,6 +954,30 @@ export class MockTransport {
         const back = this.tiles.filter(t => t.state !== 'cached' && t.state !== 'lost');
         for (const t of this.tiles) if (t.state !== 'cached') { t.state = 'cached'; this._emit({ ev: 'tile', addr: t.addr, state: 'cached' }); }
         setTimeout(() => { for (const t of back) { t.state = 'online'; this._emit({ ev: 'tile', addr: t.addr, state: 'online' }); } }, 150);
+        return ok();
+      }
+      // §9.2 rev 0.61: only a tile that has left; its entry and its map go
+      case 'forget': {
+        const addr = +a[0];
+        if (a.length !== 1 || !/^\d+$/.test(a[0]) || addr < 1 || addr > 31) return err('args');
+        const t = this.tiles.find(x => x.addr === addr);
+        if (!t || t.state !== 'cached') return err('tile');
+        this.tiles = this.tiles.filter(x => x !== t);
+        this.map = withoutTile(this.map, addr);
+        return ok();
+      }
+      // §9.2: the tile at <new> takes <old>'s address. Settings follow the tile at <old>: inherited from a
+      // gone one, or traded with one still answering (rev 0.62). <old>'s identity keeps <new>'s place.
+      case 'replace': {
+        const [o, n] = a.map(Number);
+        if (a.length !== 2 || !(o >= 1 && o <= 31 && n >= 1 && n <= 31) || o === n) return err('args');
+        const nt = this.tiles.find(x => x.addr === n), ot = this.tiles.find(x => x.addr === o);
+        if (!nt || nt.state !== 'online') return err('tile');
+        const answering = ot?.state === 'online';
+        nt.addr = o;
+        if (ot) { ot.addr = n; if (!answering) ot.state = 'cached'; }
+        this.tiles.sort((x, y) => x.addr - y.addr);
+        if (answering) this.map = withTilesSwapped(this.map, o, n);
         return ok();
       }
       case 'reset': case 'boot': return ok();
