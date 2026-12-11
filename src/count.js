@@ -5,7 +5,7 @@
 // so the page previews a panel exactly as the module will draw it.
 // Platform-free, so the tests and the mock use it too.
 
-import { RUMBLE_CODE_MAX, LED_FX as LIGHT_FX, bindsOf, textsOf, usedCodes } from './rumble.js';
+import { RUMBLE_CODE_MAX, LED_FX as LIGHT_FX, usedCodes } from './rumble.js';
 
 // shared/protocol.h; tools/test_web.mjs checks every one against it.
 export const COUNT_MAX_VARS = 8;
@@ -233,9 +233,10 @@ const fail = (o = {}) => ({ err: 'count', ...o });
  * map.c's check of a `count` section and of the rumble count entries that
  * name it: { err, name?, addr? } for the first fault, or { canonical, rumble },
  * the section and the count entries as the module would hand them back.
- * The rest of the map is read for the cross-checks: a view's tile must not be
- * a rumble legend's or message's (§18.2), and a variable's trigger must not be
- * an encoder's (§18.6).
+ * The rest of the map is read for the cross-check that a variable's trigger
+ * must not be an encoder's (§18.6). A view may share its tile with a rumble
+ * legend or message, which holds the panel until the counters are next reset,
+ * set or pressed (§18.4).
  */
 export function countCheck(map) {
   const c = map?.count;
@@ -291,13 +292,11 @@ export function countCheck(map) {
     outKeys.push({ addr: k.addr, key: k.key, do: acts });
   }
 
-  // a view's tile is no rumble legend's or message's: the two would fight over one panel
-  const rumbleTiles = new Set([...bindsOf(map), ...textsOf(map)].map(e => e.addr));
   const outViews = [], viewAt = new Set();
   for (const w of views) {
     if (!isObj(w) || !isInt(w.addr, 1, 31)) return fail();
     const at = { addr: w.addr };
-    if (viewAt.has(w.addr) || rumbleTiles.has(w.addr)) return fail(at);
+    if (viewAt.has(w.addr)) return fail(at);
     viewAt.add(w.addr);
     for (const k of Object.keys(w)) if (!['addr', 'bar', 'row', 'col', 'width', 'rows', 'attrs', 'when'].includes(k)) return fail(at);
     const rows = w.rows ?? [];
@@ -563,16 +562,16 @@ export function simpleTally(map, addKey, undoKey, dispAddr) {
 // ---- the BIOBUZZ layout of §18.2 ---------------------------------------------
 
 /**
- * §18.2's example on the tiles given: five keys (POLLEN, NECTAR, UNDO, TIP,
- * NECTAR in), and optionally a display tile. The TIP key lights yellow from 4
+ * §18.2's example on the tiles given: four keys (POLLEN, NECTAR, TIP, NECTAR
+ * in), and optionally a display tile. The TIP key lights yellow from 4
  * tips and green from 7, as the display's tips row does, unless `light` is
  * false: the map is refused if that key's tile has no LED under it. `keys` is the address of a tile
- * whose first five keys take the jobs in that order, or five {addr, key} on
- * any tiles, so five single-key tiles serve as well as one tile of five. Its
+ * whose first four keys take the jobs in that order, or four {addr, key} on
+ * any tiles, so four single-key tiles serve as well as one tile of four. Its
  * two robot codes (match start, 60 seconds left) take the lowest codes the
  * map does not use yet. Replaces any `count` section the map had.
  */
-export const BIOBUZZ_JOBS = ['POLLEN', 'NECTAR', 'UNDO', 'TIP', 'NECTAR in'];
+export const BIOBUZZ_JOBS = ['POLLEN', 'NECTAR', 'TIP', 'NECTAR in'];
 export function biobuzz(map, keys, dispAddr, light = true) {
   const m = clone(map);
   const at = Array.isArray(keys) ? keys : BIOBUZZ_JOBS.map((_, key) => ({ addr: keys, key }));
@@ -589,16 +588,15 @@ export function biobuzz(map, keys, dispAddr, light = true) {
     keys: [
       { ...at[0], do: [{ add: 'fill', n: 10 }] },
       { ...at[1], do: [{ add: 'fill', n: 17 }] },
-      { ...at[2], do: 'undo' },
-      { ...at[3], do: [{ add: 'tips', n: 1 }, { set: 'fill', n: 0 }, { add: 'unlock', n: 1 }] },
-      { ...at[4], do: [{ add: 'entered', n: 1 }] },
+      { ...at[2], do: [{ add: 'tips', n: 1 }, { set: 'fill', n: 0 }, { add: 'unlock', n: 1 }] },
+      { ...at[3], do: [{ add: 'entered', n: 1 }] },
     ].sort((a, b) => a.addr - b.addr || a.key - b.key),
     ...(dispAddr ? { views: [{ addr: dispAddr,
       rows: ['TIPS {tips} /4 /7', '', 'TIP IN <={fill:left}', '', '', 'NECTAR OK {unlock-entered}'],
       attrs: [2, 0, 0, 0, 0, 0], bar: 'fill', row: 3,
       when: [{ var: 'tips', at: 4, row: 0, attr: 12 }, { var: 'tips', at: 7, row: 0, attr: 8 }] }] } : {}),
-    ...(light ? { leds: [{ var: 'tips', at: 4, addr: at[3].addr, led: at[3].key, rgb: 'FFFF00' },
-                         { var: 'tips', at: 7, addr: at[3].addr, led: at[3].key, rgb: '00FF00' }] } : {}),
+    ...(light ? { leds: [{ var: 'tips', at: 4, addr: at[2].addr, led: at[2].key, rgb: 'FFFF00' },
+                         { var: 'tips', at: 7, addr: at[2].addr, led: at[2].key, rgb: '00FF00' }] } : {}),
   };
   // an encoder may already hold RT
   if ((m.enc ?? []).some(e => e.trigger === 'rt')) delete m.count.vars[0].trigger;

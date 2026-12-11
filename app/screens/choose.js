@@ -81,6 +81,7 @@ export function render(root) {
         </button>`).join('')}
       </div>
       <aside class="card panel">
+        <button class="primary big" id="go">Set up my ${pick === 'robot' ? 'gamepad' : esc(setupWords(pick))}</button>
         <span class="eyebrow">You picked</span>
         <h2>${pick === 'robot' ? 'Robot gamepad' : esc(SETUPS[pick].name)}</h2>
         ${pick === 'robot' ? `
@@ -95,7 +96,6 @@ export function render(root) {
         </div>
         ${v.warn.map(w => `<p class="notice small">${esc(w)}</p>`).join('')}
         <p class="muted small">${v.start}</p>
-        <button class="primary big" id="go">Set up my ${pick === 'robot' ? 'gamepad' : esc(setupWords(pick))}</button>
       </aside>
     </div>`;
 
