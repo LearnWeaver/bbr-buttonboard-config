@@ -151,11 +151,13 @@ export function render(root) {
         ${slotGrid(t)}
         <span class="muted small">Pictures live on the tile: they are kept as soon as they are stored, with no Save.</span>
       </section>
-      <aside class="card panel">${mode === 'add' ? addPanel(t) : slotPanel(t)}</aside>
+      <aside class="card panel">
+        <a class="button primary big" href="#score">Next: keep score</a>
+        ${mode === 'add' ? addPanel(t) : slotPanel(t)}</aside>
     </div>` : ''}
     <div class="foot">
       <a href="#${state.setup === 'frc' ? 'frc' : 'ftc'}">Back to the buttons</a>
-      <a class="button primary big" href="#score">Next: keep score</a>
+      ${t ? '' : '<a class="button primary big" href="#score">Next: keep score</a>'}
     </div>`;
   if (t && mode === 'add') paint(root.querySelector('#preview'), t, encode(t));
 

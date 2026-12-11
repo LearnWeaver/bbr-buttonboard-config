@@ -50,7 +50,7 @@ export function tick(root) {
   }
 }
 
-function stickCard(addr, idx) {
+function stickCard(addr, idx, first) {
   const s = stickAt(state.map, addr, idx) ?? {};
   const dz = s.deadzone ?? defaultDeadzone(usb());
   const running = cal && cal.addr === addr && cal.idx === idx;
@@ -66,6 +66,7 @@ function stickCard(addr, idx) {
         <p class="muted small center">Blue is what the ${usb() === 'frc' ? 'Driver Station' : 'game'} sees; grey is where the stick really is. The orange ring is the dead zone.</p>
       </section>
       <aside class="card panel">
+        ${first ? '<button class="primary big" id="next">Looks good, save it</button>' : ''}
         <h2>${tileTitle(state.map, addr)}${idx ? ` · stick ${idx + 1}` : ''}</h2>
         <div>
           <span class="label">Calibrate</span>
@@ -110,11 +111,11 @@ export function render(root) {
         <button role="radio" aria-checked="${frc}" class="${frc ? 'on' : ''}" data-use="stick-frc"><strong>FRC robot</strong><small>For the Driver Station</small></button>
       </div>
     </section>
-    ${sticks.length ? sticks.map(({ addr, idx }) => stickCard(addr, idx)).join('')
+    ${sticks.length ? sticks.map(({ addr, idx }, i) => stickCard(addr, idx, i === 0)).join('')
       : '<p class="notice" style="margin-top:24px">No stick tile is plugged in. Plug a stick1 into the chain and it appears here.</p>'}
     <div class="foot">
       <a href="#choose">Back to setups</a>
-      <button class="primary big" id="next">Looks good, save it</button>
+      ${sticks.length ? '' : '<button class="primary big" id="next">Looks good, save it</button>'}
     </div>`;
   tick(root);
 

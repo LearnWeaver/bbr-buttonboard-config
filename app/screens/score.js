@@ -288,6 +288,7 @@ function editor() {
         ${robotCard()}
       </section>
       <aside class="panel stack">
+        <button class="primary big" id="next">Next: scenes</button>
         ${views.map(displayCard).join('')}
         ${free.map(t => `<button class="card dashed addview" data-vadd="${t.addr}" ${isBarTile(t) && !goal ? 'disabled' : ''}>+ ${isBarTile(t) ? 'Fill' : 'Show counts on'} ${esc(tileTitle(state.map, t.addr))} · ${esc(geom(t).name)}
           ${isBarTile(t) && !goal ? '<br><span class="muted small">A bar fills toward a goal: give a counter one first</span>' : ''}</button>`).join('')}
@@ -309,7 +310,7 @@ export function render(root) {
   root.innerHTML = extrasNav('score') + (mode === 'choose' ? chooser() : mode === 'assign' ? assigner() : editor()) + `
     <div class="foot">
       <a href="#pictures">Back to pictures</a>
-      <button class="primary big" id="next">Next: scenes</button>
+      ${mode === 'choose' || mode === 'assign' ? '<button class="primary big" id="next">Next: scenes</button>' : ''}
     </div>`;
   if (mode === 'edit') readCounts().then(() => tick(root));
 

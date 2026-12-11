@@ -158,15 +158,13 @@ export function render(root, name) {
         ${board(tiles, { label, led: (a, k) => (keyBtns(state.map, a, k).length ? colourOf(state.map, keyBtns(state.map, a, k)[0]) : ownLight(state.map, a, k)?.rgb ?? ''), sel: s, knobLabel })}
       </section>
       <aside class="card panel">
+        <a class="button primary big" href="#pictures">Next: pictures, score and scenes</a>
         ${!t ? '<p class="muted">No keys or knobs to set.</p>' : s.knob != null ? knobPanel(t, s.knob, ftc) : keyPanel(t, s, ftc, name)}
       </aside>
     </div>
     <div class="foot">
       <a href="#choose">Back to setups</a>
-      <span class="row">
-        <a href="#save">Skip extras and save</a>
-        <a class="button primary big" href="#pictures">Next: pictures, score and scenes</a>
-      </span>
+      <a href="#save">Skip extras and save</a>
     </div>`;
 
   root.onclick = async (e) => {

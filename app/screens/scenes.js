@@ -148,6 +148,7 @@ function editor() {
         ${displays.length ? displays.map(t => displayCard(t, s)).join('') : '<p class="muted">No display tiles are plugged in, so this scene only colours keys.</p>'}
       </section>
       <aside class="panel stack">
+        <a class="button primary big" href="#save">Looks good, save it</a>
         <div class="card stage">
           <span class="label">Key colours in this scene</span>
           ${tiles.length ? board(tiles, { label: () => '', led: (a, k) => shownColour(s, a, k), sel: state.sel }) : '<p class="muted small">No keys with lights are plugged in.</p>'}
@@ -181,7 +182,7 @@ export function render(root) {
     </div>
     <div class="foot">
       <a href="#score">Back to keep score</a>
-      <a class="button primary big" href="#save">Looks good, save it</a>
+      ${code ? '' : '<a class="button primary big" href="#save">Looks good, save it</a>'}
     </div>`;
 
   root.onclick = async (e) => {

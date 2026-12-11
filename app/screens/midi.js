@@ -146,12 +146,12 @@ export function render(root) {
         <p class="muted small">${heard ? `Last from your program: ${esc(heard)}.` : 'Nothing from your program yet. When it sends notes to the Button Board, the keys with those notes light.'}</p>
       </section>
       <aside class="card panel">
+        <button class="primary big" id="next">Looks good, save it</button>
         ${!t ? '<p class="muted">Select a key.</p>' : state.sel.knob != null ? knobPanel(t, state.sel.knob) : keyPanel(t, state.sel.key)}
       </aside>
     </div>
     <div class="foot">
       <a href="#choose">Back to setups</a>
-      <button class="primary big" id="next">Looks good, save it</button>
     </div>`;
 
   root.onclick = async (e) => {

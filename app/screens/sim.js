@@ -114,6 +114,7 @@ export function render(root) {
         : '<p class="muted">No tiles with keys are plugged in.</p>'}
       </section>
       <aside class="panel stack">
+        <button class="primary big" id="next">Looks good, save it</button>
         <div class="card dark">
           <div class="row-between"><strong>What the game sees</strong><span class="livechip">Live</span></div>
           <div class="lamps">${Array.from({ length: shown }, (_, i) => `<span data-lamp="${i + 1}" class="${onHat.has(i + 1) ? 'hat' : i + 1 <= last ? 'mine' : ''}">${i + 1}</span>`).join('')}</div>
@@ -128,7 +129,6 @@ export function render(root) {
     </div>
     <div class="foot">
       <a href="#choose">Back to setups</a>
-      <button class="primary big" id="next">Looks good, save it</button>
     </div>`;
   tick(root);
 
