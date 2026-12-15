@@ -13,10 +13,50 @@ import { inputTiles, keyBtns, withKeyButton, withKeyButtons, groupOf, withoutFro
          ownLight, withOwnLight, knobOf, knobUse, axisTakenBy, triggerTakenBy, withKnobAxis, withKnobTrigger, withKnobButtons, withKnobField, SCALES, SCALE_DEFAULT } from '../model.js';
 import { slotOf } from '../../src/xpad.js';
 import { board, swatches, effects, pressChips, picked, esc } from '../ui.js';
+import { seg7Cells, seg7Fit, seg7Svg } from '../../src/seg7.js';
 
 export const live = true;
 
 let comboMode = false;      // clicking a button adds it to the key, or takes it off, instead of replacing
+const shown = new Map();    // seven-segment tile addr -> the text last shown from here, for its drawing
+
+const DOCS_DRAWING = 'https://buttonboard.buildingblockrobotics.com/driver-station/drawing';
+const segTiles = () => (state.tiles ?? []).filter(t => t.seg && t.cols).sort((a, b) => a.addr - b.addr);
+
+// The seven-segment tiles under the keys: no buttons, but a panel shows numbers on them, so they are on the board too.
+function displays(s) {
+  const segs = segTiles();
+  if (!segs.length) return '';
+  return `<div class="displays">${segs.map(t => `
+    <button class="segtile ${s?.disp === t.addr ? 'sel' : ''}" data-disp="${t.addr}" aria-label="${esc(tileTitle(state.map, t.addr))}, ${t.cols}-digit display">
+      <span class="tiny">${esc(tileTitle(state.map, t.addr))} · ${t.cols}-digit display</span>
+      <span class="segview">${seg7Svg(seg7Cells(shown.get(t.addr) ?? '', t.cols))}</span></button>`).join('')}</div>`;
+}
+
+function dispPanel(t) {
+  return `
+    <h2>${esc(tileTitle(state.map, t.addr))} · ${t.cols}-digit display</h2>
+    <p class="muted small">It has no keys, so the Driver Station does not see it. It shows the numbers the board or your laptop send it.</p>
+    <label class="field">Show on it now <span class="row"><input class="narrowin" id="segtry" maxlength="${t.cols * 2}" value="${esc(shown.get(t.addr) ?? '')}"
+      placeholder="${'8.'.repeat(t.cols).slice(0, t.cols * 2)}" spellcheck="false"><button id="segshow">Show</button></span></label>
+    <p class="muted small">A . lights the point of the digit before it. It stays until something else is shown, or the board is unplugged.</p>
+    <h3>Keep a number on it</h3>
+    <p class="small"><a href="#score">Keep score</a>: a count your keys add to, shown here and kept when you save.</p>
+    <p class="small">Numbers from the robot, like the match clock, come from a script on the Driver Station laptop:
+      <a href="${DOCS_DRAWING}" target="_blank" rel="noopener">driving the displays</a>.</p>`;
+}
+
+async function showDigits(root, addr) {
+  const t = state.tiles.find(x => x.addr === addr);
+  const text = (root.querySelector('#segtry')?.value ?? '').replace(/[^ -~]/g, '');
+  try {
+    await state.client.dispText(addr, 0, seg7Fit(text, t.cols));
+    await state.client.dispShow(addr);
+    shown.set(addr, text);
+    setStatus(`${tileTitle(state.map, addr)} shows "${text.trim()}"`);
+  } catch (err) { setStatus(`Not shown: ${err.message}`, 'fault'); }
+  rerender();
+}
 
 export function enter() { comboMode = false; }
 export function onPress(k) { state.sel = k; rerender(); }
@@ -139,7 +179,7 @@ export function render(root, name) {
     <section class="intro row-between">
       <div>
         <h1>Your driver panel</h1>
-        <p class="lead">Which competition? It decides what the Driver Station sees. Click a key or a knob, or press a key on the panel.</p>
+        <p class="lead">Which competition? It decides what the Driver Station sees. Click a key, a knob or a display, or press a key on the panel.</p>
       </div>
       <div class="seg" role="radiogroup" aria-label="Competition">
         <a role="radio" aria-checked="${ftc}" class="${ftc ? 'on' : ''}" href="#ftc"><strong>FTC</strong><small>Shows up as an Xbox pad</small></a>
@@ -156,10 +196,12 @@ export function render(root, name) {
     <div class="split wide-panel">
       <section class="card stage" aria-label="Your board">
         ${board(tiles, { label, led: (a, k) => (keyBtns(state.map, a, k).length ? colourOf(state.map, keyBtns(state.map, a, k)[0]) : ownLight(state.map, a, k)?.rgb ?? ''), sel: s, knobLabel })}
+        ${displays(s)}
       </section>
       <aside class="card panel">
         <a class="button primary big" href="#pictures">Next: pictures, score and scenes</a>
-        ${!t ? '<p class="muted">No keys or knobs to set.</p>' : s.knob != null ? knobPanel(t, s.knob, ftc) : keyPanel(t, s, ftc, name)}
+        ${s?.disp && segTiles().some(x => x.addr === s.disp) ? dispPanel(segTiles().find(x => x.addr === s.disp))
+          : !t ? '<p class="muted">No keys or knobs to set.</p>' : s.knob != null ? knobPanel(t, s.knob, ftc) : keyPanel(t, s, ftc, name)}
       </aside>
     </div>
     <div class="foot">
@@ -168,8 +210,10 @@ export function render(root, name) {
     </div>`;
 
   root.onclick = async (e) => {
-    const el = e.target.closest('[data-key],[data-knob],[data-btn],[data-preset],[data-ungroup],#combo,[data-rgb],[data-fx],[data-press],#number,[data-use],[data-axis],[data-trigger],#invert,#zero');
+    const el = e.target.closest('[data-key],[data-knob],[data-disp],#segshow,[data-btn],[data-preset],[data-ungroup],#combo,[data-rgb],[data-fx],[data-press],#number,[data-use],[data-axis],[data-trigger],#invert,#zero');
     if (!el || el.disabled) return;
+    if (el.dataset.disp) { state.sel = { disp: +el.dataset.disp }; return rerender(); }
+    if (el.id === 'segshow') return showDigits(root, s.disp);
     if (el.id === 'number') return pushMap(m => numberUnbound(m, state.tiles), 'Every key has a button now');
     const p = picked(el);
     if (p) { state.sel = p; return rerender(); }
@@ -228,6 +272,7 @@ export function render(root, name) {
       return rerender();
     }
   };
+  root.onkeydown = (e) => { if (e.key === 'Enter' && e.target.id === 'segtry' && state.sel?.disp) showDigits(root, state.sel.disp); };
   root.onchange = (e) => {
     const el = e.target, kn = state.sel?.knob != null ? state.sel : null;
     if (!kn) return;
