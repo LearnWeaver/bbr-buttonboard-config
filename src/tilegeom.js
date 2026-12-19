@@ -33,6 +33,10 @@ const TYPES = {
   buzz1:      { cols: 1, shape: 'square', name: 'Sounder' },
   // §17: the one key is the stick's own push; the stick is drawn below it.
   stick1:     { cols: 1, shape: 'round',  name: 'Thumbstick' },
+  // §19 (draft): one fader and no keys; nothing in the app drives it yet.
+  slider1:    { cols: 1, shape: 'square', name: 'Slider' },
+  // §14.13 (draft): a bought ESP32-S3 board, not a grid tile; nine touch zones are its keys.
+  disp4:      { cols: 1, shape: 'square', name: 'Touch display (4")' },
 };
 
 const CAP_DISP_COLOR = 1 << 6;      // shared/protocol.h; §9.5 gives it no field

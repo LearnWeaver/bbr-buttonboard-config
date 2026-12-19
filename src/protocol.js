@@ -5,9 +5,11 @@
 
 import { crc16CcittFalse } from './util.js';
 
-// READ returns 1..16 bytes a frame: what the tile can read and CRC inside
-// T_RESP_MAX (PROTOCOL.md §14.9).
-export const SLOT_READ_MAX = 16;
+// READ returns 1..4 bytes a frame: what the tile can read and CRC inside
+// T_RESP_MAX (PROTOCOL.md §14.9, rev 0.66). Even then a reply is now and then
+// late, so a READ that times out is asked again, up to READ_TRIES times in all.
+export const SLOT_READ_MAX = 4;
+export const READ_TRIES = 4;
 
 // One auxiliary command leaves the module per poll cycle (§3.2): the host
 // simulator measures 5.7 ms a command on a four-tile chain, so a queue that
@@ -235,7 +237,15 @@ export class ProtocolClient {
     const bytes = new Uint8Array(info.len);
     for (let off = 0; off < info.len; off += SLOT_READ_MAX) {
       const n = Math.min(SLOT_READ_MAX, info.len - off);
-      const r = await this.dispSlotRead(addr, slot, off, n);
+      let r;
+      for (let tries = 1; ; tries++) {
+        try { r = await this.dispSlotRead(addr, slot, off, n); break; }
+        catch (e) {
+          // the tile's reply now and then misses T_RESP_MAX whatever N is (PROTOCOL.md §14.9,
+          // IMPLEMENTATION.md §117); READ changes nothing, so asking again is safe
+          if (e.message !== 'timeout' || tries >= READ_TRIES) throw e;
+        }
+      }
       for (let i = 0; i < n; i++) bytes[off + i] = parseInt(r.hex.substr(i * 2, 2), 16);
       onProgress?.(off + n, info.len);
     }

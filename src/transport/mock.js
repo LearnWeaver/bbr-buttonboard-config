@@ -83,7 +83,7 @@ const FLASH_ERASE_MS = 30;
 const FLASH_PROGRAM_MS = 0.7;
 // FMT 0x02 is two bytes a pixel; FMT 0x01 is §14.8's 1 bpp encoding.
 const SLOT_FMT = { '1bpp': 1, rgb565: 2 };
-const SLOT_READ_MAX = 16;   // READ returns 1..16 bytes: what fits inside T_RESP_MAX (§14.9)
+const SLOT_READ_MAX = 4;    // READ returns 1..4 bytes: what fits inside T_RESP_MAX (§14.9, rev 0.66)
 const AUX_SLOT_MS = 6;
 
 export class MockTransport {
