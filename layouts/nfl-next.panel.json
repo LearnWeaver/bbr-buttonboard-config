@@ -1,0 +1,22 @@
+{ "v": 1,
+  "name": "nfl-next",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_nfl.py with --team: the nickname and record in the title; the next two games, each the opponent (v at home, @ away) with the week, then the day and the local kickoff (the date when it is more than six days off); under the rule the two latest results, W green, L red, T amber. In the off-season the games are next season's and the results last season's.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "next.bar", "stale": "#7A5A00", "live": "#0B6E2E", "rz": "#A01818", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "next.title", "colour": "white", "paper": {"map": "next.bar", "stale": "#7A5A00", "live": "#0B6E2E", "rz": "#A01818", "else": "#1F3F99"}},
+    {"id": "games", "type": "list", "at": [0, 20], "rows": 2, "pitch": 35, "bind": "next.games",
+      "row": [
+        {"id": "a", "type": "text", "at": [4, 1], "max": 13, "bind": "a", "colour": "white"},
+        {"id": "b", "type": "text", "at": [4, 17], "max": 13, "bind": "b", "colour": "#FFC400"}
+      ] },
+    {"id": "empty", "type": "text", "at": [80, 44], "align": "centre", "max": 13, "bind": "next.empty", "colour": "#9A9A9A"},
+    {"id": "rule", "type": "fill", "at": [0, 91], "size": [160, 1], "colour": "#303030"},
+    {"id": "results", "type": "list", "at": [0, 93], "rows": 2, "pitch": 17, "bind": "next.results",
+      "row": [
+        {"id": "res", "type": "text", "at": [4, 1], "max": 1, "bind": "res", "colour": {"map": "tone", "win": "#00D050", "loss": "#FF5040", "else": "#FFC400"}},
+        {"id": "line", "type": "text", "at": [24, 1], "max": 11, "bind": "line", "colour": "#C8C8C8"}
+      ] }
+  ] }

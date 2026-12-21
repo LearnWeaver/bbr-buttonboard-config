@@ -1,0 +1,21 @@
+{ "v": 1,
+  "name": "clock-date",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_clock.py's date: the weekday on a band (amber, teal at the weekend), the day in big digits, the month and the year, the ISO week, and the day of the year. The month's calendar under them is drawn by the script on a layer of its own (from y 73 down), not by this layout.",
+  "elements": [
+    { "id": "band", "type": "fill", "at": [0, 0], "size": [160, 17],
+      "colour": { "map": "date.kind", "weekend": "#00B8B0", "else": "#FFB000" } },
+    { "id": "weekday", "type": "text", "at": [80, 1], "align": "centre", "bind": "date.weekday", "max": 9,
+      "colour": "black", "paper": { "map": "date.kind", "weekend": "#00B8B0", "else": "#FFB000" } },
+    { "id": "day", "type": "digits", "at": [4, 21], "digit": [20, 32, 4, 4], "count": 2, "bind": "date.day",
+      "colour": "#F2F2F2" },
+    { "id": "month", "type": "text", "at": [56, 21], "bind": "date.month", "max": 8, "colour": "#F2F2F2" },
+    { "id": "year", "type": "text", "at": [56, 38], "bind": "date.year", "colour": "#9A9A9A" },
+    { "id": "week", "type": "text", "at": [156, 38], "align": "right", "bind": "date.week", "fmt": "WK%d",
+      "colour": { "map": "date.kind", "weekend": "#00B8B0", "else": "#FFB000" } },
+    { "id": "rule", "type": "fill", "at": [0, 56], "size": [160, 1], "colour": "#303030" },
+    { "id": "yday", "type": "text", "at": [80, 57], "align": "centre", "bind": ["date.yday", "date.days"],
+      "fmt": "DAY %d/%d", "colour": "#9A9A9A" }
+  ] }

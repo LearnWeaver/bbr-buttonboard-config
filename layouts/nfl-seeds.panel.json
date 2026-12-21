@@ -1,0 +1,18 @@
+{ "v": 1,
+  "name": "nfl-seeds",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_nfl.py with no --team: a conference's seven playoff seeds as they stand, AFC and NFC in turn: the seed, the club (the four division leaders in white, the wild cards in grey), its W-L(-T) and what it has clinched as ESPN marks it (Z division, Y wild card, X playoffs, * the bye). The bar is 16 high so that seven rows of 16 fit.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 16], "colour": {"map": "seeds.bar", "stale": "#7A5A00", "live": "#0B6E2E", "rz": "#A01818", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 0], "align": "centre", "max": 13, "bind": "seeds.title", "colour": "white", "paper": {"map": "seeds.bar", "stale": "#7A5A00", "live": "#0B6E2E", "rz": "#A01818", "else": "#1F3F99"}},
+    {"id": "empty", "type": "text", "at": [80, 56], "align": "centre", "max": 13, "bind": "seeds.empty", "colour": "#9A9A9A"},
+    {"id": "rows", "type": "list", "at": [0, 16], "rows": 7, "pitch": 16, "bind": "seeds.rows",
+      "row": [
+        {"id": "seed", "type": "text", "at": [6, 0], "max": 1, "bind": "seed", "colour": "#FFC400"},
+        {"id": "team", "type": "text", "at": [24, 0], "max": 3, "bind": "team", "colour": {"map": "lead", "yes": "white", "else": "#A8A8A8"}},
+        {"id": "rec", "type": "text", "at": [136, 0], "align": "right", "max": 6, "bind": "rec", "colour": {"map": "lead", "yes": "white", "else": "#A8A8A8"}},
+        {"id": "mark", "type": "text", "at": [154, 0], "align": "right", "max": 1, "bind": "mark", "colour": "#00D050"}
+      ] }
+  ] }

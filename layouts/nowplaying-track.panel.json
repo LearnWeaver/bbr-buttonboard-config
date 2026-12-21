@@ -1,0 +1,18 @@
+{ "v": 1,
+  "name": "nowplaying-track",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_nowplaying3.py's track: the player, the title, the artist and the album (long ones scroll), the track number, and the year and genre where the player knows them.",
+  "elements": [
+    { "id": "player", "type": "text", "at": [0, 0], "bind": "np.player", "max": 8,
+      "colour": { "map": "np.accent", "spotify": "#1ED760", "music": "#FA4D6A", "else": "#3AA0FF" } },
+    { "id": "track", "type": "text", "at": [160, 0], "align": "right", "bind": "np.track", "prefix": "#",
+      "colour": "#6B6B6B" },
+    { "id": "title", "type": "text", "at": [0, 24], "bind": "np.title", "scroll": true, "colour": "white" },
+    { "id": "artist", "type": "text", "at": [0, 44], "bind": "np.artist", "scroll": true,
+      "colour": { "map": "np.accent", "spotify": "#1ED760", "music": "#FA4D6A", "else": "#3AA0FF" } },
+    { "id": "album", "type": "text", "at": [0, 64], "bind": "np.album", "scroll": true, "colour": "#9A9A9A" },
+    { "id": "rule", "type": "fill", "at": [0, 90], "size": [160, 1], "colour": "#303030" },
+    { "id": "info", "type": "text", "at": [0, 100], "bind": "np.info", "scroll": true, "colour": "#6B6B6B" }
+  ] }

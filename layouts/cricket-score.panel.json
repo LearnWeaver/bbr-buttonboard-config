@@ -1,0 +1,18 @@
+{ "v": 1,
+  "name": "cricket-score",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_cricket.py with --team: the side batting in the team's live match, or its latest result: runs and wickets in big digits, its overs, then the chase (NEED N OFF M and the rate it takes, green when the team you follow is on top and red when not) or the run rate and projection, a Test's lead, or who won and by what. The title is the two sides, or the target in a chase. The bar is green while the match is on and amber when the figures have stopped coming (no answer for twenty minutes, or the day's hits spent).",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "score.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "score.title", "colour": "white", "paper": {"map": "score.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "runs", "type": "digits", "at": [10, 22], "digit": [26, 40, 5, 4], "count": 3, "bind": "score.runs", "colour": "white"},
+    {"id": "slash1", "type": "line", "points": [[98, 61], [108, 22]], "colour": {"map": "score.has", "true": "#6B6B6B"}},
+    {"id": "slash2", "type": "line", "points": [[99, 61], [109, 22]], "colour": {"map": "score.has", "true": "#6B6B6B"}},
+    {"id": "wkts", "type": "digits", "at": [113, 34], "digit": [18, 28, 4, 3], "count": 2, "bind": "score.wkts", "colour": "#FFC400"},
+    {"id": "line1", "type": "text", "at": [80, 66], "align": "centre", "max": 13, "bind": "score.line1", "colour": "#C8C8C8"},
+    {"id": "rule", "type": "fill", "at": [0, 85], "size": [160, 1], "colour": "#303030"},
+    {"id": "line2", "type": "text", "at": [80, 89], "align": "centre", "max": 13, "bind": "score.line2", "colour": {"map": "score.tone", "good": "#00D050", "bad": "#FF5040", "else": "white"}},
+    {"id": "line3", "type": "text", "at": [80, 109], "align": "centre", "max": 13, "bind": "score.line3", "colour": "#9A9A9A"}
+  ] }

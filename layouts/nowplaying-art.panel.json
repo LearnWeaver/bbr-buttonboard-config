@@ -1,0 +1,11 @@
+{ "v": 1,
+  "name": "nowplaying-art",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_nowplaying3.py's album art. The script stores the cover in slot 31 when the album changes; with no cover it stores a record in the player's colour. A badge says when it is paused.",
+  "elements": [
+    { "id": "art", "type": "picture", "slot": 31 },
+    { "id": "badge", "type": "text", "at": [160, 112], "align": "right", "bind": "np.badge", "colour": "#FFA000",
+      "paper": "black" }
+  ] }

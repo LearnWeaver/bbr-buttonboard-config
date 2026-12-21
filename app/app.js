@@ -26,10 +26,17 @@ import * as firmwareScreen from './screens/firmware.js';
 import * as check from './screens/check.js';
 import * as panel from './screens/panel.js';
 import * as teach from './screens/teach.js';
+import * as designer from './screens/designer.js';
 
-const screens = { gate, choose, media, ftc: robot, frc: robot, sim, stick, midi, score, pictures, scenes, save, board: boardScreen, firmware: firmwareScreen, check, panel, teach };
+const screens = { gate, choose, media, ftc: robot, frc: robot, sim, stick, midi, score, pictures, scenes, save, board: boardScreen, firmware: firmwareScreen, check, panel, teach, designer };
 
 export const isMock = new URL(location.href).searchParams.get('mock') === '1';
+
+// The BBR Info Panel site's copy of this app (IMPLEMENTATION.md §122): panel.html sets
+// <html data-product="panel">, and the app is then only the screen designer and the firmware update,
+// under the Info Panel's name, so that site never sends anyone to this one.
+export const PANEL = document.documentElement.dataset.product === 'panel';
+const PANEL_SCREENS = ['designer', 'firmware'];
 
 export const state = {
   client: null, hello: null, tiles: [], map: null, dirty: false,
@@ -52,6 +59,10 @@ export async function connectBoard() {
   await refreshMap();
   // The board's current mode preselects its setup on the first screen
   state.setup = setupOfHello(state.hello);
+  if (PANEL) {                  // back where the connect was asked for: #gate is the designer's "Connect"
+    const h = location.hash.slice(1);
+    return go(h === 'gate' ? 'designer' : PANEL_SCREENS.includes(h) ? h : 'firmware');
+  }
   go('choose');
 }
 
@@ -104,15 +115,34 @@ export function go(name) {
   else location.hash = name;
 }
 
+// The panel designer (IMPLEMENTATION.md §119.7) needs no board: a layout can
+// be drawn and edited against snapshots alone.
+const NO_BOARD = ['designer'];
 const current = () => {
   const h = location.hash.slice(1);
+  if (PANEL) {
+    if (h === 'gate') return state.client ? 'designer' : 'gate';       // "Connect" from the designer
+    const s = PANEL_SCREENS.includes(h) ? h : 'designer';
+    return NO_BOARD.includes(s) || state.client ? s : 'gate';
+  }
+  if (NO_BOARD.includes(h)) return h;
   return state.client ? (screens[h] ? h : 'choose') : 'gate';
 };
 
 // A robot gamepad has the optional Extras step (Pictures, Keep score, Scenes); the other setups go straight to Save.
-const EXTRAS = ['pictures', 'score', 'scenes'];
+const EXTRAS = ['pictures', 'score', 'scenes', 'designer'];
+
+function panelHeader(name) {
+  const tab = (to, label) => `<a class="headlink ${name === to || (name === 'gate' && to === 'firmware') ? 'on' : ''}" href="#${to}">${label}</a>`;
+  const chip = state.client ? '<span class="chip ok"><span class="dot"></span>Panel connected</span>' : '';
+  return `
+    <a class="brand" href="/" aria-label="BBR Info Panel, the home page"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>BBR Info Panel</a>
+    <nav class="steps-panel" aria-label="Tools">${tab('designer', 'Screen designer')}${tab('firmware', 'Update firmware')}</nav>
+    ${chip}`;
+}
 
 function header(name) {
+  if (PANEL) return panelHeader(name);
   const robot = state.setup === 'ftc' || state.setup === 'frc' || EXTRAS.includes(name);
   // Each step is a link, so any of them is one click away: "Make it yours" is
   // the chosen setup's own screen, or the start when nothing is chosen yet.
@@ -120,7 +150,7 @@ function header(name) {
   const steps0 = [['Choose a setup', 'choose'], ['Make it yours', make], ...(robot ? [['Extras', 'pictures']] : []), ['Save', 'save']];
   // Your board sits outside the steps: none of them is the current one there
   const at = ['board', 'firmware', 'check'].includes(name) ? -1 : name === 'choose' ? 0 : name === 'save' ? steps0.length - 1 : EXTRAS.includes(name) ? 2 : 1;
-  const steps = name === 'gate' ? '' : `<nav aria-label="Steps"><ol class="steps">${steps0.map(([label, to], i) =>
+  const steps = name === 'gate' || !state.client ? '' : `<nav aria-label="Steps"><ol class="steps">${steps0.map(([label, to], i) =>
     `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"><a href="#${to}" ${i === at ? 'aria-current="step"' : ''}>${i + 1} ${label}</a></li>`).join('')}</ol></nav>`;
   const boardLink = state.client ? `<a class="headlink ${['board', 'firmware', 'check'].includes(name) ? 'on' : ''}" href="#board">Your board</a>` : '';
   const chip = !state.client ? '' : state.dirty

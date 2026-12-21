@@ -1,0 +1,24 @@
+{ "v": 1,
+  "name": "nba-next",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_nba.py with --team, two pages in turn: the team's next three games (v at home, @ away, then the day and the local tip-off time), and its last six results, W in green or L in red, the score (the team's first) and the opponent (@ away), with its record and streak in the title.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "next.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "next.title", "colour": "white", "paper": {"map": "next.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "games", "type": "list", "at": [0, 20], "rows": 3, "pitch": 36, "bind": "next.games",
+      "row": [
+        {"id": "vs", "type": "text", "at": [2, 1], "max": 13, "bind": "opp", "colour": "white"},
+        {"id": "when", "type": "text", "at": [2, 18], "max": 13, "bind": "when", "colour": "#7FA7FF"},
+        {"id": "rule", "type": "fill", "at": [0, 35], "size": [160, 1], "colour": "#202020"}
+      ] },
+    {"id": "results", "type": "list", "at": [0, 21], "rows": 6, "pitch": 17, "bind": "next.results",
+      "row": [
+        {"id": "res", "type": "text", "at": [1, 0], "max": 1, "bind": "res", "colour": {"map": "outcome", "won": "#00D050", "lost": "#FF5040", "else": "#9A9A9A"}},
+        {"id": "score", "type": "text", "at": [16, 0], "max": 7, "bind": "score", "colour": "white"},
+        {"id": "opp", "type": "text", "at": [158, 0], "align": "right", "max": 4, "bind": "opp", "colour": "#9A9A9A"}
+      ] },
+    {"id": "empty1", "type": "text", "at": [80, 48], "align": "centre", "max": 13, "bind": "next.empty1", "colour": "#9A9A9A"},
+    {"id": "empty2", "type": "text", "at": [80, 64], "align": "centre", "max": 13, "bind": "next.empty2", "colour": "#6B6B6B"}
+  ] }

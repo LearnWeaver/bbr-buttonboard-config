@@ -1,0 +1,20 @@
+{ "v": 1,
+  "name": "nba-standings",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_nba.py: a conference table five rows at a time: seed (white in the top six, gold in the play-in places, grey below), team, W-L, a green line under the 6th seed and a gold one under the 10th. With --team, the team's conference around it, the team picked out in gold, and its games behind and last ten under the table; with no team, both conferences a page at a time.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "standings.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "standings.title", "colour": "white", "paper": {"map": "standings.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "rows", "type": "list", "at": [0, 20], "rows": 5, "pitch": 17, "bind": "standings.rows", "highlight": {"bind": "standings.hl", "colour": "#3A3000"},
+      "row": [
+        {"id": "seed", "type": "text", "at": [26, 0], "align": "right", "max": 2, "bind": "seed", "colour": {"map": "zone", "po": "white", "pi": "#FFC400", "else": "#6B6B6B"}},
+        {"id": "team", "type": "text", "at": [36, 0], "max": 4, "bind": "team", "colour": {"map": "mine", "true": "#FFC400", "else": "white"}},
+        {"id": "wl", "type": "text", "at": [158, 0], "align": "right", "max": 5, "bind": "wl", "colour": "#C8C8C8"},
+        {"id": "cut", "type": "fill", "at": [0, 16], "size": [160, 1], "colour": {"map": "cut", "po": "#00A040", "pi": "#A07800"}}
+      ] },
+    {"id": "empty1", "type": "text", "at": [80, 48], "align": "centre", "max": 13, "bind": "standings.empty1", "colour": "#9A9A9A"},
+    {"id": "empty2", "type": "text", "at": [80, 64], "align": "centre", "max": 13, "bind": "standings.empty2", "colour": "#6B6B6B"},
+    {"id": "foot", "type": "text", "at": [80, 110], "align": "centre", "max": 13, "bind": "standings.foot", "colour": "#7FA7FF"}
+  ] }

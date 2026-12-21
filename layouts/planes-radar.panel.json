@@ -1,0 +1,20 @@
+{ "v": 1,
+  "name": "planes-radar",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_planes.py's radar: north up, centred on the place at (80, 64); the outer ring (56 px) is the radius set, the inner one half of it; the radius top left, how many planes are inside it top right, and bottom left DOWN when adsb.lol has not answered for ten minutes, WAIT when the day's requests are spent. You (a magenta cross), each plane's trail, its dot and a tick along its track, and the plane highest in the sky in yellow are drawn by the script on layers over this (a layout has no element for things that move).",
+  "elements": [
+    { "id": "ring-half", "type": "line", "colour": "#1E3A2A",
+      "points": [[80, 36], [89, 37], [96, 41], [103, 48], [107, 55], [108, 64], [107, 73], [103, 80], [96, 87], [89, 91], [80, 92], [71, 91], [64, 87], [57, 80], [53, 73], [52, 64], [53, 55], [57, 48], [64, 41], [71, 37], [80, 36]] },
+    { "id": "ring", "type": "line", "colour": "#2E6A44",
+      "points": [[80, 8], [91, 9], [101, 12], [111, 17], [120, 24], [127, 33], [132, 43], [135, 53], [136, 64], [135, 75], [132, 85], [127, 95], [120, 104], [111, 111], [101, 116], [91, 119], [80, 120], [69, 119], [59, 116], [49, 111], [40, 104], [33, 95], [28, 85], [25, 75], [24, 64], [25, 53], [28, 43], [33, 33], [40, 24], [49, 17], [59, 12], [69, 9], [80, 8]] },
+    { "id": "tick-e", "type": "fill", "at": [137, 64], "size": [4, 1], "colour": "#2E6A44" },
+    { "id": "tick-s", "type": "fill", "at": [80, 121], "size": [1, 4], "colour": "#2E6A44" },
+    { "id": "tick-w", "type": "fill", "at": [19, 64], "size": [4, 1], "colour": "#2E6A44" },
+    { "id": "north", "type": "text", "at": [80, 0], "align": "centre", "value": "N", "colour": "#5FBF80" },
+    { "id": "range", "type": "text", "at": [0, 0], "bind": "radar.range", "max": 4, "colour": "#6B6B6B" },
+    { "id": "count", "type": "text", "at": [160, 0], "align": "right", "bind": "radar.count", "max": 3, "colour": "white" },
+    { "id": "note", "type": "text", "at": [0, 112], "bind": "radar.note", "max": 4,
+      "colour": { "map": "", "DOWN": "#FF5050", "WAIT": "#FFB000", "else": "#6B6B6B" } }
+  ] }

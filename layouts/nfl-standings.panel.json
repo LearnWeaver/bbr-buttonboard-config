@@ -1,0 +1,19 @@
+{ "v": 1,
+  "name": "nfl-standings",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_nfl.py with --team: the team's division best first (by seed), each club's W-L(-T) and streak, the team's row picked out; a club that has clinched in green, one eliminated in grey. Below, the team's seed in its conference (green while it holds a playoff place) and whether it has clinched or how far behind its division's leader it is; in the playoffs and the off-season, how far it got.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "standings.bar", "stale": "#7A5A00", "live": "#0B6E2E", "rz": "#A01818", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "standings.title", "colour": "white", "paper": {"map": "standings.bar", "stale": "#7A5A00", "live": "#0B6E2E", "rz": "#A01818", "else": "#1F3F99"}},
+    {"id": "rows", "type": "list", "at": [0, 20], "rows": 4, "pitch": 18, "bind": "standings.rows", "highlight": {"bind": "standings.mine", "colour": "#24407A"},
+      "row": [
+        {"id": "team", "type": "text", "at": [6, 1], "max": 3, "bind": "team", "colour": {"map": "mark", "in": "#00D050", "out": "#7A7A7A", "else": "white"}},
+        {"id": "rec", "type": "text", "at": [112, 1], "align": "right", "max": 6, "bind": "rec", "colour": {"map": "mark", "out": "#7A7A7A", "else": "white"}},
+        {"id": "streak", "type": "text", "at": [156, 1], "align": "right", "max": 3, "bind": "streak", "colour": {"map": "dir", "w": "#00D050", "l": "#FF5040", "else": "#9A9A9A"}}
+      ] },
+    {"id": "rule", "type": "fill", "at": [0, 92], "size": [160, 1], "colour": "#303030"},
+    {"id": "s1", "type": "text", "at": [80, 94], "align": "centre", "max": 13, "bind": "standings.s1", "colour": {"map": "standings.tone", "in": "#00D050", "else": "white"}},
+    {"id": "s2", "type": "text", "at": [80, 111], "align": "centre", "max": 13, "bind": "standings.s2", "colour": "#9A9A9A"}
+  ] }

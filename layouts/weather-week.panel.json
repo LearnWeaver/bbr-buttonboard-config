@@ -1,0 +1,20 @@
+{ "v": 1,
+  "name": "weather-week",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_weather.py's days ahead: the day, the high (coloured by how warm) and the low, and the conditions in four letters; then today's UV index and the wind.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "value": "THIS WEEK", "colour": "white" },
+    { "id": "rows", "type": "list", "at": [0, 19], "rows": 5, "pitch": 18, "bind": "days",
+      "row": [
+        { "id": "day", "type": "text", "at": [0, 1], "bind": "day", "colour": "#9A9A9A" },
+        { "id": "hi", "type": "text", "at": [66, 1], "align": "right", "bind": "hi", "colour": { "map": "band", "freezing": "#A0C8FF", "cold": "#3AA0FF", "cool": "#00C8C8", "mild": "#00D040", "warm": "#FFB000", "hot": "#FF6020", "else": "#FF2020" } },
+        { "id": "lo", "type": "text", "at": [96, 1], "align": "right", "bind": "lo", "colour": "#6B6B6B" },
+        { "id": "sky", "type": "text", "at": [160, 1], "align": "right", "bind": "short", "colour": { "map": "kind", "clear": "#FFC400", "night": "#E8E8C8", "partly": "#FFD860", "cloudy": "#B0B0B0", "fog": "#9A9A9A", "drizzle": "#6FA8FF", "rain": "#3A7BFF", "showers": "#3A9BFF", "snow": "#FFFFFF", "else": "#FFB000" } }
+      ] },
+    { "id": "rule", "type": "fill", "at": [0, 108], "size": [160, 1], "colour": "#303030" },
+    { "id": "uv", "type": "text", "at": [0, 112], "bind": "uv", "prefix": "UV",
+      "colour": { "thresholds": [[0, "#00D040"], [3, "#FFD000"], [6, "#FF8C1A"], [8, "#FF2020"], [11, "#C050FF"]] } },
+    { "id": "wind", "type": "text", "at": [160, 112], "align": "right", "bind": "wind", "colour": "#9A9A9A" }
+  ] }

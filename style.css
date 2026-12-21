@@ -41,6 +41,8 @@ header { background: var(--surface); border-bottom: 1px solid var(--line); }
 .steps li.done a:hover { background: #DFF2E6; }
 .top nav { flex: 1 1 auto; }
 .headlink { font-size: 14px; }
+.steps-panel { display: flex; flex-wrap: wrap; gap: 16px; flex: 1 1 auto; }
+.dz-feed { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 14px; background: #F1F2F4; color: var(--ink2); }
 .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .chip.ok { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid #CFE8D6; }
@@ -374,3 +376,95 @@ table.wire tr.lost th { color: #B42318; }
 .notename { align-self: flex-end; padding-bottom: 10px; font: 700 18px var(--mono); color: var(--accent-ink); }
 .intro .lay { flex: 0 0 auto; }
 .gamelink { margin: 4px 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); }
+
+/* panel designer (IMPLEMENTATION.md §119.7) */
+.designer { display: flex; flex-direction: column; gap: 16px; }
+.designer .card { padding: 16px; }
+.dz-h { font: 600 15px var(--head); margin: 0 0 10px; }
+.dz-h .muted { font: 400 13px var(--body); }
+.dz-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.dz-top .seg > * { min-height: 34px; padding: 0 12px; }
+.dz-top select { min-height: 34px; border: 1px solid var(--line2); border-radius: 8px; background: var(--surface); padding: 0 8px; font-size: 14px; }
+.dz-ontile { min-height: 0; border: 1px solid var(--line2); }
+.dz-ontile[aria-pressed="false"] .dot { background: #9CA3AF; }
+.dz-menu { position: relative; }
+.dz-menu summary { cursor: pointer; list-style: none; padding: 6px 10px; border-radius: 8px; font-family: var(--mono); font-size: 14px; }
+.dz-menu summary::-webkit-details-marker { display: none; }
+.dz-menu summary:hover { background: #F1F2F4; }
+.dz-menu-list { position: absolute; z-index: 5; top: 100%; left: 0; min-width: 260px; display: flex; flex-direction: column; align-items: flex-start;
+  padding: 8px 12px; background: var(--surface); border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 8px 24px rgba(17,24,39,.12); }
+.dz-menu-list hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+.dz-file { cursor: pointer; display: inline-flex; align-items: center; min-height: 32px; }
+.dz-cols { display: grid; grid-template-columns: 220px minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.dz-ellist { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.dz-ellist li { border-radius: 8px; border: 1px solid transparent; }
+.dz-ellist li.sel { background: var(--accent-soft); border-color: #C6D4FF; }
+.dz-ellist li.bad .dz-type { background: #FDECEC; color: var(--fault); }
+.dz-elrow { width: 100%; min-height: 34px; padding: 4px 8px; border: 0; background: none; justify-content: flex-start; gap: 8px; font-size: 14px; cursor: grab; }
+.dz-elrow strong { font-weight: 600; white-space: nowrap; }
+.dz-bind { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; font-family: var(--mono); }
+.dz-type { font: 600 11px var(--mono); padding: 1px 6px; border-radius: 5px; background: #F1F2F4; color: var(--ink2); }
+.dz-add .chip { min-height: 30px; padding: 0 10px; font-size: 13px; border: 1px solid var(--line2); }
+.dz-centre { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dz-stage { background: var(--dark); border-radius: 18px; padding: 36px 16px; display: flex; justify-content: center; overflow: auto; outline: none; }
+.dz-stage:focus-visible { box-shadow: 0 0 0 3px #9DB7FF; }
+.dz-bezel { display: inline-block; background: var(--dark2); padding: 14px; border-radius: 14px; box-shadow: inset 0 0 0 1px #3A3F47; }
+.dz-glass { position: relative; line-height: 0; touch-action: none; cursor: default; }
+.dz-glass canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+.dz-glass canvas.dz-grid { position: absolute; inset: 0; pointer-events: none; }
+.dz-sel { position: absolute; border: 2px solid var(--accent); margin: -2px 0 0 -2px; box-sizing: content-box; cursor: move; }
+.dz-sel i { position: absolute; width: 8px; height: 8px; background: #fff; border: 2px solid var(--accent); }
+.dz-sel .dz-h-nw { left: -6px; top: -6px; cursor: nwse-resize; } .dz-sel .dz-h-ne { right: -6px; top: -6px; cursor: nesw-resize; }
+.dz-sel .dz-h-sw { left: -6px; bottom: -6px; cursor: nesw-resize; } .dz-sel .dz-h-se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+.dz-tag { position: absolute; bottom: 100%; left: -2px; margin-bottom: 4px; padding: 2px 6px; border-radius: 4px; background: var(--accent); color: #fff;
+  font: 600 11px/1.4 var(--mono); white-space: nowrap; pointer-events: none; }
+.dz-under { font-size: 14px; gap: 8px 14px; }
+.dz-under select { min-height: 32px; border: 1px solid var(--line2); border-radius: 8px; background: var(--surface); }
+.dz-under .switch { min-height: 32px; color: var(--ink); }
+.dz-bounds, .dz-found { font-size: 13px; padding: 3px 10px; border-radius: 999px; }
+.dz-bounds.ok, .dz-found.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.dz-bounds.bad, .dz-found.bad { background: #FDECEC; color: var(--fault); }
+.dz-props { display: flex; flex-direction: column; gap: 12px; }
+.dz-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.dz-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.dz-f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); min-width: 0; }
+.dz-f input, .dz-f select { min-height: 34px; padding: 0 8px; border: 1px solid var(--line2); border-radius: 8px; background: var(--surface); color: var(--ink);
+  font: 13px var(--mono); width: 100%; min-width: 0; }
+.dz-f input:disabled { background: #F4F5F7; color: var(--muted); }
+.dz-fields { display: flex; flex-direction: column; max-height: 168px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.dz-fields button { min-height: 28px; padding: 0 8px; border: 0; border-radius: 0; border-bottom: 1px solid #F0F1F3; justify-content: space-between; gap: 8px;
+  font: 12px var(--mono); color: var(--ink); background: none; }
+.dz-fields button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-fields button.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
+.dz-tabs { margin: 2px 0 6px; } .dz-tabs > * { min-height: 30px; font-size: 12px; padding: 0 6px; }
+.dz-colourbody { display: flex; flex-direction: column; gap: 8px; }
+.dz-colour { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.dz-colour input[type=color] { width: 30px; height: 30px; min-height: 30px; padding: 0; border: 1px solid var(--line2); border-radius: 6px; flex: none; }
+.dz-colour .dz-hex { min-height: 30px; width: 84px; flex: 0 1 auto; }
+.dz-rules { display: flex; flex-direction: column; gap: 4px; }
+.dz-rule { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 6px; font-size: 12px; font-weight: 400; color: var(--ink); }
+.dz-rule.now { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.dz-rule .dz-key { width: 70px; flex: none; min-height: 30px; font: 12px var(--mono); }
+.dz-rule .dz-lab { min-height: 30px; width: 90px; flex: 1 1 60px; min-width: 0; }
+.dz-rule .link { min-height: 24px; font-size: 16px; }
+.dz-grad { position: relative; height: 14px; border-radius: 4px; margin: 6px 0 4px; }
+.dz-grad i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.dz-grad b { position: absolute; top: -6px; width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--accent); }
+.dz-err { margin: 0; padding: 8px 10px; border-radius: 8px; background: #FDECEC; color: var(--fault); }
+.dz-danger { color: var(--fault); }
+.dz-data { display: flex; flex-direction: column; gap: 10px; }
+.dz-data select { min-height: 32px; border: 1px solid var(--line2); border-radius: 8px; background: var(--surface); font-family: var(--mono); font-size: 13px; }
+.dz-step { display: inline-flex; align-items: center; gap: 8px; }
+.dz-step button { min-height: 34px; padding: 0 12px; }
+.dz-data .chip { min-height: 0; border: 1px solid var(--line2); font-size: 13px; padding: 3px 10px; }
+.dz-json { display: block; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: #D1D5DB; font: 12px var(--mono);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dz-all { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; padding: 28px; }
+.dz-mini { flex-direction: column; gap: 8px; min-height: 0; padding: 10px; border: 2px solid transparent; border-radius: 16px; background: transparent; color: #C3C8D0; }
+.dz-mini.sel { border-color: #4C7DFF; }
+.dz-mini canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+@media (max-width: 1100px) { .dz-cols { grid-template-columns: 230px minmax(0, 1fr); } .dz-props { grid-column: 1 / -1; } }
+@media (max-width: 760px) {
+  .dz-cols { grid-template-columns: minmax(0, 1fr); }
+  .dz-stage { padding: 16px 8px; justify-content: flex-start; }
+}

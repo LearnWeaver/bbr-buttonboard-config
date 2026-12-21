@@ -1,0 +1,19 @@
+{ "v": 1,
+  "name": "frc-leaders",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_frc.py with no --team: the season's team leaderboards from The Blue Alliance, the most events won, blue banners and awards, with the team or teams that hold each.",
+  "elements": [
+    { "id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": { "map": "stale", "true": "#7A5A00", "else": "#1F3F99" } },
+    { "id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "leaders.title", "colour": "white",
+      "paper": { "map": "stale", "true": "#7A5A00", "else": "#1F3F99" } },
+    { "id": "rows", "type": "list", "at": [0, 20], "rows": 3, "pitch": 36, "bind": "leaders.rows",
+      "row": [
+        { "id": "label", "type": "text", "at": [2, 1], "max": 10, "bind": "label", "colour": "#9A9A9A" },
+        { "id": "value", "type": "text", "at": [158, 1], "align": "right", "max": 2, "bind": "value", "colour": "#FFC400" },
+        { "id": "teams", "type": "text", "at": [2, 18], "max": 13, "bind": "teams",
+          "colour": { "map": "mine", "true": "#FFC400", "else": "white" } },
+        { "id": "rule", "type": "fill", "at": [0, 35], "size": [160, 1], "colour": "#202020" }
+      ] }
+  ] }

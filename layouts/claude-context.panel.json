@@ -1,0 +1,17 @@
+{ "v": 1,
+  "name": "claude-context",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_claude.py's context gauge for the chosen agent: `agent.pct` of its window used.",
+  "elements": [
+    { "id": "model", "type": "text", "at": [0, 0], "bind": "agent.model", "max": 10, "colour": "white" },
+    { "id": "ctx", "type": "text", "at": [160, 0], "align": "right", "value": "CTX", "colour": "#9A9A9A" },
+    { "id": "cells", "type": "cells", "at": [4, 22], "size": [152, 12], "n": 10, "gap": 2,
+      "bind": "agent.pct", "max": 100,
+      "colour": { "thresholds": [[0, "#00E040"], [60, "yellow"], [80, "red"]] }, "off": "#141414" },
+    { "id": "pct", "type": "digits", "at": [34, 42], "digit": [34, 58, 7, 6], "count": 2, "bind": "agent.pct",
+      "colour": { "thresholds": [[0, "#00E040"], [60, "yellow"], [80, "red"]] }, "suffix": "%" },
+    { "id": "used", "type": "text", "at": [80, 110], "align": "centre", "bind": ["agent.ctx", "agent.window"],
+      "fmt": "%dk of %s", "colour": "#9A9A9A" }
+  ] }

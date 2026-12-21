@@ -1,0 +1,14 @@
+{ "v": 1,
+  "name": "stocks-focus",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_stocks.py's chosen stock: its name, the price in big digits, the change on the day, green up and red down. The day's chart below y 76 is drawn by the script, not the layout (a layout has no element for a series yet).",
+  "elements": [
+    { "id": "label", "type": "text", "at": [0, 0], "bind": "focus.label", "max": 8, "colour": "white" },
+    { "id": "currency", "type": "text", "at": [160, 0], "align": "right", "bind": "focus.currency", "colour": "#6B6B6B" },
+    { "id": "whole", "type": "digits", "at": [0, 19], "digit": [20, 36, 4, 3], "count": 5, "bind": "focus.whole",
+      "colour": { "map": "focus.dir", "up": "#00D050", "down": "#FF3838", "else": "#9A9A9A" } },
+    { "id": "cents", "type": "text", "at": [114, 39], "bind": "focus.cents", "colour": { "map": "focus.dir", "up": "#00D050", "down": "#FF3838", "else": "#9A9A9A" } },
+    { "id": "change", "type": "text", "at": [160, 58], "align": "right", "bind": "focus.change", "colour": { "map": "focus.dir", "up": "#00D050", "down": "#FF3838", "else": "#9A9A9A" } }
+  ] }

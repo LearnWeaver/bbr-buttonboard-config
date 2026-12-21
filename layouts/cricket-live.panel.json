@@ -1,0 +1,22 @@
+{ "v": 1,
+  "name": "cricket-live",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_cricket.py with no --team: every live match, three at a time (LIVE 1/2 when there are more), each side's short name with its latest innings, runs/wickets and overs.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "live.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "live.title", "colour": "white", "paper": {"map": "live.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "empty1", "type": "text", "at": [80, 48], "align": "centre", "max": 13, "bind": "live.empty1", "colour": "#9A9A9A"},
+    {"id": "empty2", "type": "text", "at": [80, 64], "align": "centre", "max": 13, "bind": "live.empty2", "colour": "#6B6B6B"},
+    {"id": "rows", "type": "list", "at": [0, 20], "rows": 3, "pitch": 36, "bind": "live.rows",
+      "row": [
+        {"id": "team-a", "type": "text", "at": [2, 1], "max": 3, "bind": "a.team", "colour": "white"},
+        {"id": "score-a", "type": "text", "at": [104, 1], "align": "right", "max": 5, "bind": "a.score", "colour": "#FFC400"},
+        {"id": "overs-a", "type": "text", "at": [158, 1], "align": "right", "max": 4, "bind": "a.overs", "colour": "#6B6B6B"},
+        {"id": "team-b", "type": "text", "at": [2, 18], "max": 3, "bind": "b.team", "colour": "white"},
+        {"id": "score-b", "type": "text", "at": [104, 18], "align": "right", "max": 5, "bind": "b.score", "colour": "#FFC400"},
+        {"id": "overs-b", "type": "text", "at": [158, 18], "align": "right", "max": 4, "bind": "b.overs", "colour": "#6B6B6B"},
+        {"id": "rule", "type": "fill", "at": [0, 35], "size": [160, 1], "colour": "#202020"}
+      ] }
+  ] }

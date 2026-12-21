@@ -1,0 +1,32 @@
+{ "v": 1,
+  "name": "night-tonight",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_night.py's tonight: moonrise and moonset in time order (a small moon beside them), when it is properly dark (the sun 18 degrees down, a small star beside it) and until when; what is past in grey. Rows 81-95 are the script's: the night from sunset to sunrise, twilight purple darkening to navy, the moon as a band while it is up (as bright as it is lit), hour ticks, and a white mark at now. Under it whether the moon is in the way: MOONLESS green, MOON-FREE amber with when, FAINT MOON, BRIGHT MOON red, NO FULL DARK grey.",
+  "elements": [
+    { "id": "band", "type": "fill", "at": [0, 0], "size": [160, 16], "colour": "#18286A" },
+    { "id": "title", "type": "text", "at": [80, 0], "align": "centre", "value": "TONIGHT", "colour": "white", "paper": "#18286A" },
+
+    { "id": "rows", "type": "list", "at": [0, 17], "rows": 4, "pitch": 16, "bind": "tonight.rows",
+      "row": [
+        { "id": "row-moon", "type": "fill", "at": [3, 4], "size": [8, 8],
+          "colour": { "map": "ink", "moon": "#F0EAD0", "moonpast": "#5A5A5A" } },
+        { "id": "row-moon-l", "type": "fill", "at": [2, 6], "size": [1, 4],
+          "colour": { "map": "ink", "moon": "#F0EAD0", "moonpast": "#5A5A5A" } },
+        { "id": "row-moon-r", "type": "fill", "at": [11, 6], "size": [1, 4],
+          "colour": { "map": "ink", "moon": "#F0EAD0", "moonpast": "#5A5A5A" } },
+        { "id": "row-star-v", "type": "fill", "at": [6, 3], "size": [2, 10],
+          "colour": { "map": "ink", "sky": "#6A8CFF", "skypast": "#5A5A5A" } },
+        { "id": "row-star-h", "type": "fill", "at": [2, 7], "size": [10, 2],
+          "colour": { "map": "ink", "sky": "#6A8CFF", "skypast": "#5A5A5A" } },
+        { "id": "row-label", "type": "text", "at": [16, 0], "bind": "label", "max": 12,
+          "colour": { "map": "ink", "moon": "#F0EAD0", "sky": "#6A8CFF", "else": "#6B6B6B" } },
+        { "id": "row-time", "type": "text", "at": [160, 0], "align": "right", "bind": "time", "max": 7,
+          "colour": { "map": "ink", "moonpast": "#6B6B6B", "skypast": "#6B6B6B", "else": "white" } }
+      ] },
+
+    { "id": "head", "type": "text", "at": [0, 96], "bind": "tonight.head", "max": 13,
+      "colour": { "map": "tonight.kind", "dark": "#3FD06A", "faint": "#9AD070", "some": "#FFB000", "bright": "#FF5A40", "else": "#9A9A9A" } },
+    { "id": "line", "type": "text", "at": [0, 112], "bind": "tonight.line", "max": 13, "colour": "#C8C8C8" }
+  ] }

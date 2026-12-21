@@ -1,0 +1,17 @@
+{ "v": 1,
+  "name": "sun-path",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_sun.py's path: the day's length; the horizon at y 76, with ticks at 6 AM, noon and 6 PM, midnight to midnight across the panel; dawn and dusk, first and last light (civil twilight, the sun 6 degrees down), under it. The sun's height through the day, the arc filled in as far as now, the night dotted below and the sun itself are drawn by the script on layers over this, between y 19 and 92 (a layout has no element for a curve).",
+  "elements": [
+    { "id": "daylen", "type": "text", "at": [0, 0], "bind": "path.daylen", "colour": "white" },
+    { "id": "horizon", "type": "fill", "at": [0, 76], "size": [160, 1], "colour": "#707070" },
+    { "id": "tick6", "type": "fill", "at": [40, 77], "size": [1, 3], "colour": "#707070" },
+    { "id": "tick12", "type": "fill", "at": [80, 77], "size": [1, 4], "colour": "#707070" },
+    { "id": "tick18", "type": "fill", "at": [120, 77], "size": [1, 3], "colour": "#707070" },
+    { "id": "dawn-label", "type": "text", "at": [0, 95], "value": "DAWN", "colour": "#6B6B6B" },
+    { "id": "dusk-label", "type": "text", "at": [160, 95], "align": "right", "value": "DUSK", "colour": "#6B6B6B" },
+    { "id": "dawn", "type": "text", "at": [0, 111], "bind": "path.dawn", "colour": "#B070F0" },
+    { "id": "dusk", "type": "text", "at": [160, 111], "align": "right", "bind": "path.dusk", "colour": "#B070F0" }
+  ] }

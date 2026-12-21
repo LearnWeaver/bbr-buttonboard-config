@@ -1,0 +1,21 @@
+{ "v": 1,
+  "name": "mlb-division",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_mlb.py: a division's table, first place first: each club's W-L and games back, the followed team's row picked out, and under it the team's last ten and its streak (green winning, red losing). With no --team, every division in turn with the page. A finished season's table has its year in the title.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "division.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#14307A"}},
+    {"id": "stripe", "type": "fill", "at": [0, 18], "size": [160, 1], "colour": {"map": "division.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#C8102E"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "division.title", "colour": "white", "paper": {"map": "division.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#14307A"}},
+    {"id": "rows", "type": "list", "at": [0, 21], "rows": 5, "pitch": 17, "bind": "division.rows", "highlight": {"bind": "division.mine", "colour": "#24408F"},
+      "row": [
+        {"id": "team", "type": "text", "at": [2, 1], "max": 3, "bind": "team", "colour": "white"},
+        {"id": "wl", "type": "text", "at": [111, 1], "align": "right", "max": 6, "bind": "wl", "colour": "#C8C8C8"},
+        {"id": "gb", "type": "text", "at": [160, 1], "align": "right", "max": 4, "bind": "gb", "colour": "#7FA7FF"}
+      ] },
+    {"id": "rule", "type": "fill", "at": [0, 107], "size": [160, 1], "colour": "#303030"},
+    {"id": "l10", "type": "text", "at": [4, 110], "max": 9, "bind": "division.l10", "colour": "#9A9A9A"},
+    {"id": "streak", "type": "text", "at": [156, 110], "align": "right", "max": 3, "bind": "division.streak", "colour": {"map": "division.streak_type", "wins": "#00D050", "losses": "#FF5040", "else": "#9A9A9A"}},
+    {"id": "page", "type": "text", "at": [156, 110], "align": "right", "max": 3, "bind": "division.page", "colour": "#9A9A9A"}
+  ] }

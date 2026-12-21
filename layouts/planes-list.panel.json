@@ -1,0 +1,20 @@
+{ "v": 1,
+  "name": "planes-list",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_planes.py's list: the four nearest planes, nearest first, each on two lines: its callsign and distance, then its type and height (green while it climbs, amber while it descends; feet, 10.8K above ten thousand, or metres). The plane highest in the sky, the first panel's, is highlighted. With more than four, the fourth slot says how many more, and credits the data. With none, why.",
+  "elements": [
+    { "id": "rows", "type": "list", "at": [0, 0], "rows": 4, "pitch": 32, "bind": "list.rows",
+      "highlight": { "bind": "list.top", "colour": "#1C2A44" },
+      "row": [
+        { "id": "row-call", "type": "text", "at": [2, 0], "bind": "call", "max": 7, "colour": "white" },
+        { "id": "row-dist", "type": "text", "at": [158, 0], "align": "right", "bind": "dist", "max": 5, "colour": "#FFD040" },
+        { "id": "row-type", "type": "text", "at": [2, 16], "bind": "type", "max": 7, "colour": "#9A9A9A" },
+        { "id": "row-alt", "type": "text", "at": [158, 16], "align": "right", "bind": "alt", "max": 5,
+          "colour": { "map": "vs", "climb": "#3FD06A", "descend": "#FFB000", "else": "#C8C8C8" } },
+        { "id": "row-more", "type": "text", "at": [2, 0], "bind": "more", "max": 13, "colour": "#C8C8C8" },
+        { "id": "row-credit", "type": "text", "at": [2, 16], "bind": "credit", "max": 13, "colour": "#6B6B6B" }
+      ] },
+    { "id": "msg", "type": "text", "at": [80, 56], "align": "centre", "bind": "list.msg", "max": 13, "colour": "#9A9A9A" }
+  ] }

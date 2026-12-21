@@ -1,0 +1,19 @@
+{ "v": 1,
+  "name": "mlb-leaders",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_mlb.py with no --team: the league leaders, one category at a time (home runs, batting average, ERA, strikeouts): the top three, each the rank and surname, the club and the figure in gold.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "leaders.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#14307A"}},
+    {"id": "stripe", "type": "fill", "at": [0, 18], "size": [160, 1], "colour": {"map": "leaders.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#C8102E"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "leaders.title", "colour": "white", "paper": {"map": "leaders.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#14307A"}},
+    {"id": "rows", "type": "list", "at": [0, 22], "rows": 3, "pitch": 35, "bind": "leaders.rows",
+      "row": [
+        {"id": "rank", "type": "text", "at": [4, 0], "max": 1, "bind": "rank", "colour": "#7FA7FF"},
+        {"id": "name", "type": "text", "at": [24, 0], "max": 11, "bind": "name", "colour": "white"},
+        {"id": "team", "type": "text", "at": [24, 16], "max": 3, "bind": "team", "colour": "#9A9A9A"},
+        {"id": "value", "type": "text", "at": [156, 16], "align": "right", "max": 5, "bind": "value", "colour": "#FFC400"},
+        {"id": "sep", "type": "fill", "at": [0, 33], "size": [160, 1], "colour": "#303030"}
+      ] }
+  ] }

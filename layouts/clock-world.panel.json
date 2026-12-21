@@ -1,0 +1,20 @@
+{ "v": 1,
+  "name": "clock-world",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_clock.py's world: up to four places, a row each. A strip and the time are yellow by day there, orange at dawn and dusk and blue at night; the offset is from here; the weekday there turns amber when it is not today here. A zone the computer does not know is a red row saying so.",
+  "elements": [
+    { "id": "places", "type": "list", "at": [0, 0], "rows": 4, "pitch": 32, "bind": "zones", "width": 160,
+      "row": [
+        { "id": "strip", "type": "fill", "at": [0, 2], "size": [2, 28],
+          "colour": { "map": "phase", "day": "#FFD040", "twilight": "#FF8030", "night": "#4A70D0", "else": "#FF3838" } },
+        { "id": "name", "type": "text", "at": [4, 0], "bind": "name", "max": 8,
+          "colour": { "map": "phase", "bad": "#FF3838", "else": "#F2F2F2" } },
+        { "id": "off", "type": "text", "at": [160, 0], "align": "right", "bind": "off", "max": 5, "colour": "#6B6B6B" },
+        { "id": "time", "type": "text", "at": [4, 16], "bind": "time", "max": 12,
+          "colour": { "map": "phase", "day": "#FFD040", "twilight": "#FF9A50", "night": "#7A9CFF", "else": "#FF3838" } },
+        { "id": "day", "type": "text", "at": [160, 16], "align": "right", "bind": "day", "max": 3,
+          "colour": { "map": "rel", "same": "#6B6B6B", "else": "#FFB000" } }
+      ] }
+  ] }

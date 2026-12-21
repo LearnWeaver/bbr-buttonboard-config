@@ -1,0 +1,19 @@
+{ "v": 1,
+  "name": "weather-now",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_weather.py's now: the place, a picture of the sky (stored in slot 30 when it changes), the temperature in big digits coloured by how warm it is, what it feels like, the conditions, and today's high and low. The place turns amber when the forecast could not be fetched for half an hour.",
+  "elements": [
+    { "id": "sky", "type": "picture", "slot": 30 },
+    { "id": "place", "type": "text", "at": [0, 0], "bind": "now.place", "max": 13,
+      "colour": { "map": "now.stale", "true": "#FFA000", "else": "white" } },
+    { "id": "temp", "type": "digits", "at": [76, 22], "digit": [28, 48, 6, 4], "count": 2, "bind": "now.temp",
+      "colour": { "map": "now.band", "freezing": "#A0C8FF", "cold": "#3AA0FF", "cool": "#00C8C8", "mild": "#00D040", "warm": "#FFB000", "hot": "#FF6020", "else": "#FF2020" } },
+    { "id": "degree", "type": "rect", "at": [142, 22], "size": [8, 8], "colour": { "map": "now.band", "none": "black", "freezing": "#A0C8FF", "cold": "#3AA0FF", "cool": "#00C8C8", "mild": "#00D040", "warm": "#FFB000", "hot": "#FF6020", "else": "#FF2020" } },
+    { "id": "feels", "type": "text", "at": [160, 74], "align": "right", "bind": "now.feels", "prefix": "FEELS ",
+      "colour": "#9A9A9A" },
+    { "id": "label", "type": "text", "at": [0, 92], "bind": "now.label", "max": 13,
+      "colour": { "map": "now.kind", "clear": "#FFC400", "night": "#E8E8C8", "partly": "#FFD860", "cloudy": "#B0B0B0", "fog": "#9A9A9A", "drizzle": "#6FA8FF", "rain": "#3A7BFF", "showers": "#3A9BFF", "snow": "#FFFFFF", "else": "#FFB000" } },
+    { "id": "hilo", "type": "text", "at": [0, 112], "bind": "now.hilo", "colour": "#C8C8C8" }
+  ] }

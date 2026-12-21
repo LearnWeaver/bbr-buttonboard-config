@@ -1,0 +1,21 @@
+{ "v": 1,
+  "name": "property-price",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_property.py's median price, used twice: houses on one disp2 and units on the next, each with its own `p`. The median in thousands, the change on the quarter and on the year, green up and red down. The twelve quarters' bars below y 104 are drawn by the script.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "bind": "p.title", "colour": "white" },
+    { "id": "quarter", "type": "text", "at": [160, 0], "align": "right", "bind": "p.quarter",
+      "colour": { "map": "p.prelim", "true": "#FFA000", "else": "#6B6B6B" } },
+    { "id": "dollar", "type": "text", "at": [0, 22], "bind": "p.k", "label": { "map": "", "else": "$" },
+      "colour": "#C8C8C8" },
+    { "id": "median", "type": "digits", "at": [14, 20], "digit": [24, 44, 5, 4], "count": 4, "bind": "p.k",
+      "suffix": "K", "colour": "white" },
+    { "id": "qtr-label", "type": "text", "at": [0, 68], "value": "QUARTER", "colour": "#6B6B6B" },
+    { "id": "qtr", "type": "text", "at": [160, 68], "align": "right", "bind": "p.qtr_s",
+      "colour": { "thresholds": [[-1000, "#FF3838"], [0, "#9A9A9A"], [0.05, "#00D050"]], "bind": "p.qtr" } },
+    { "id": "yr-label", "type": "text", "at": [0, 85], "value": "YEAR", "colour": "#6B6B6B" },
+    { "id": "yr", "type": "text", "at": [160, 85], "align": "right", "bind": "p.yr_s",
+      "colour": { "thresholds": [[-1000, "#FF3838"], [0, "#9A9A9A"], [0.05, "#00D050"]], "bind": "p.yr" } }
+  ] }

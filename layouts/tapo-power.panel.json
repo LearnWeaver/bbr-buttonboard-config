@@ -1,0 +1,17 @@
+{ "v": 1,
+  "name": "tapo-power",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_tapo.py's power: what the energy-monitoring plugs draw now, together, in big digits; today's and this month's energy. The last ten minutes' draw below y 100 is drawn by the script.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "value": "POWER", "colour": "white" },
+    { "id": "plugs", "type": "text", "at": [160, 0], "align": "right", "bind": "power.plugs", "suffix": " PLUG",
+      "colour": "#6B6B6B" },
+    { "id": "watts", "type": "digits", "at": [0, 19], "digit": [22, 40, 5, 4], "count": 4, "bind": "power.watts",
+      "suffix": "W", "colour": { "thresholds": [[0, "#00D050"], [500, "#FFB000"], [1500, "#FF3838"]] } },
+    { "id": "today-label", "type": "text", "at": [0, 64], "value": "TODAY", "colour": "#6B6B6B" },
+    { "id": "today", "type": "text", "at": [160, 64], "align": "right", "bind": "power.today", "colour": "#C8C8C8" },
+    { "id": "month-label", "type": "text", "at": [0, 81], "value": "MONTH", "colour": "#6B6B6B" },
+    { "id": "month", "type": "text", "at": [160, 81], "align": "right", "bind": "power.month", "colour": "#C8C8C8" }
+  ] }

@@ -1,0 +1,20 @@
+{ "v": 1,
+  "name": "github-ci",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_github.py's CI: the latest Actions run of up to three repositories at a time (more take turns, the page in the title), a strip in the run's colour (green passed, red failed, amber still going and marked RUN after the name, grey cancelled or skipped, dark for no runs), the repository, and its branch with how long ago it finished, or, while it runs, how long it has been going. The title bar is red when any watched run failed, blue while one runs, green when all passed, amber when GitHub has not answered for half an hour.",
+  "elements": [
+    { "id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": { "map": "ci.bar", "fail": "#8E1519", "run": "#1F4FA8", "ok": "#1A7F37", "stale": "#7A5A00", "else": "#30363D" } },
+    { "id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "ci.title", "colour": "white",
+      "paper": { "map": "ci.bar", "fail": "#8E1519", "run": "#1F4FA8", "ok": "#1A7F37", "stale": "#7A5A00", "else": "#30363D" } },
+    { "id": "rows", "type": "list", "at": [0, 20], "rows": 3, "pitch": 36, "bind": "ci.rows",
+      "row": [
+        { "id": "strip", "type": "fill", "at": [2, 1], "size": [5, 32], "colour": { "map": "state", "ok": "#2EA043", "fail": "#F85149", "run": "#D29922", "off": "#6E7681", "else": "#30363D" } },
+        { "id": "name", "type": "text", "at": [10, 1], "max": 12, "bind": "name", "colour": { "map": "state", "none": "#6E7681", "else": "white" } },
+        { "id": "mark", "type": "text", "at": [158, 1], "align": "right", "max": 3, "bind": "mark", "colour": "#D29922" },
+        { "id": "line", "type": "text", "at": [10, 17], "max": 12, "bind": "line", "colour": { "map": "state", "fail": "#F85149", "run": "#D29922", "else": "#8B949E" } }
+      ] },
+    { "id": "msg", "type": "text", "at": [80, 48], "align": "centre", "max": 13, "bind": "ci.msg", "colour": "#9A9A9A" },
+    { "id": "msg2", "type": "text", "at": [80, 66], "align": "centre", "max": 13, "bind": "ci.msg2", "colour": "#6E7681" }
+  ] }

@@ -1,0 +1,17 @@
+{ "v": 1,
+  "name": "cricket-fixtures",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_cricket.py with no --team: the next three fixtures in the API's coming seven days, the sides and the format, then the day and the local start time.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "fixtures.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "fixtures.title", "colour": "white", "paper": {"map": "fixtures.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "rows", "type": "list", "at": [0, 20], "rows": 3, "pitch": 36, "bind": "fixtures.rows",
+      "row": [
+        {"id": "teams", "type": "text", "at": [2, 1], "max": 9, "bind": "teams", "colour": "white"},
+        {"id": "kind", "type": "text", "at": [158, 1], "align": "right", "max": 4, "bind": "kind", "colour": "#6B6B6B"},
+        {"id": "when", "type": "text", "at": [2, 18], "max": 13, "bind": "when", "colour": "#7FA7FF"},
+        {"id": "rule", "type": "fill", "at": [0, 35], "size": [160, 1], "colour": "#202020"}
+      ] }
+  ] }

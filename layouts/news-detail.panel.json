@@ -1,0 +1,16 @@
+{ "v": 1,
+  "name": "news-detail",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_news.py: the current story's summary, its HTML taken out, wrapped over five lines and cut short; with no summary, when it was published. The title bar is the story's category and its place in the feed; at the foot the site it links to, and a bar that fills over the story's time on the panels.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "detail.bar", "stale": "#7A5A00", "else": "#A01818"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "detail.title", "colour": "white", "paper": {"map": "detail.bar", "stale": "#7A5A00", "else": "#A01818"}},
+    {"id": "lines", "type": "list", "at": [0, 21], "rows": 5, "pitch": 17, "bind": "detail.lines",
+      "row": [
+        {"id": "t", "type": "text", "at": [2, 0], "max": 13, "bind": "t", "colour": {"map": "k", "dim": "#9A9A9A", "else": "#D8D8D8"}}
+      ] },
+    {"id": "host", "type": "text", "at": [2, 107], "max": 13, "bind": "detail.host", "colour": "#6B6B6B"},
+    {"id": "progress", "type": "bar", "at": [0, 124], "size": [160, 4], "bind": "detail.progress", "max": 100, "colour": "#A01818", "off": "#202020"}
+  ] }

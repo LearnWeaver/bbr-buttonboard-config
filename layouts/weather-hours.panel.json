@@ -1,0 +1,20 @@
+{ "v": 1,
+  "name": "weather-hours",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_weather.py's next twelve hours, every two: the hour, the temperature coloured by how warm it is, and the chance of rain as a bar and a number.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "value": "NEXT 12H", "colour": "white" },
+    { "id": "rain-head", "type": "text", "at": [160, 0], "align": "right", "value": "RAIN", "colour": "#3A7BFF" },
+    { "id": "rows", "type": "list", "at": [0, 19], "rows": 6, "pitch": 18, "bind": "hours",
+      "row": [
+        { "id": "hour", "type": "text", "at": [0, 1], "bind": "hour", "colour": "#9A9A9A" },
+        { "id": "temp", "type": "text", "at": [76, 1], "align": "right", "bind": "temp", "colour": { "map": "band", "freezing": "#A0C8FF", "cold": "#3AA0FF", "cool": "#00C8C8", "mild": "#00D040", "warm": "#FFB000", "hot": "#FF6020", "else": "#FF2020" } },
+        { "id": "dot", "type": "fill", "at": [82, 5], "size": [6, 6], "colour": { "map": "kind", "clear": "#FFC400", "night": "#E8E8C8", "partly": "#FFD860", "cloudy": "#B0B0B0", "fog": "#9A9A9A", "drizzle": "#6FA8FF", "rain": "#3A7BFF", "showers": "#3A9BFF", "snow": "#FFFFFF", "else": "#FFB000" } },
+        { "id": "bar", "type": "bar", "at": [94, 5], "size": [26, 8], "bind": "rain", "colour": "#3A7BFF",
+          "off": "#1A1A2A" },
+        { "id": "rain", "type": "text", "at": [160, 1], "align": "right", "bind": "rain", "format": "int",
+          "colour": "#6FA8FF" }
+      ] }
+  ] }

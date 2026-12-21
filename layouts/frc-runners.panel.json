@@ -1,0 +1,20 @@
+{ "v": 1,
+  "name": "frc-runners",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_frc.py with no --team: second to fourth place for the record on the records panel, each with its event and alliance.",
+  "elements": [
+    { "id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": { "map": "stale", "true": "#7A5A00", "else": "#1F3F99" } },
+    { "id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "runners.title", "colour": "white",
+      "paper": { "map": "stale", "true": "#7A5A00", "else": "#1F3F99" } },
+    { "id": "rows", "type": "list", "at": [0, 20], "rows": 3, "pitch": 36, "bind": "runners.rows",
+      "row": [
+        { "id": "rank", "type": "text", "at": [2, 1], "bind": "rank", "colour": "#6B6B6B" },
+        { "id": "score", "type": "text", "at": [32, 1], "max": 4, "bind": "score", "colour": "#FFC400" },
+        { "id": "where", "type": "text", "at": [158, 1], "align": "right", "max": 7, "bind": "where", "colour": "#9A9A9A" },
+        { "id": "teams", "type": "text", "at": [2, 18], "max": 13, "bind": "teams",
+          "colour": { "map": "mine", "true": "#FFC400", "else": "white" } },
+        { "id": "rule", "type": "fill", "at": [0, 35], "size": [160, 1], "colour": "#202020" }
+      ] }
+  ] }

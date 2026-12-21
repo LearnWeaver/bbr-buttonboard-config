@@ -1,0 +1,23 @@
+{ "v": 1,
+  "name": "property-market",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_property.py's market: sales in the newest quarter not marked preliminary and their change on the year, rents' change on the year (the CPI's Brisbane rents), the RBA's cash rate, and where the figures come from.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "bind": "m.place", "colour": "white" },
+    { "id": "sales-label", "type": "text", "at": [0, 20], "value": "SALES", "colour": "#6B6B6B" },
+    { "id": "sales", "type": "text", "at": [160, 20], "align": "right", "bind": "m.sales", "colour": "white" },
+    { "id": "sales-q", "type": "text", "at": [0, 37], "bind": "m.sales_q", "colour": "#6B6B6B" },
+    { "id": "sales-yr", "type": "text", "at": [160, 37], "align": "right", "bind": "m.sales_yr_s", "suffix": " YR",
+      "colour": { "thresholds": [[-1000, "#FF3838"], [0, "#9A9A9A"], [0.05, "#00D050"]], "bind": "m.sales_yr" } },
+    { "id": "rent-label", "type": "text", "at": [0, 56], "value": "RENT", "colour": "#6B6B6B" },
+    { "id": "rent", "type": "text", "at": [160, 56], "align": "right", "bind": "m.rent_s", "suffix": " YR",
+      "colour": "#FFB000" },
+    { "id": "cash-label", "type": "text", "at": [0, 73], "value": "CASH", "colour": "#6B6B6B" },
+    { "id": "cash", "type": "text", "at": [160, 73], "align": "right", "bind": "m.cash", "fmt": "%.2f%%",
+      "colour": "#7FA7FF" },
+    { "id": "rule", "type": "fill", "at": [0, 93], "size": [160, 1], "colour": "#303030" },
+    { "id": "source", "type": "text", "at": [0, 96], "value": "ABS + RBA", "colour": "#505050" },
+    { "id": "prelim", "type": "text", "at": [0, 112], "bind": "m.prelim", "colour": "#FFA000" }
+  ] }

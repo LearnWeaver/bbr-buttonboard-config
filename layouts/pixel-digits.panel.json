@@ -1,0 +1,643 @@
+{
+ "v": 1,
+ "name": "pixel-digits",
+ "kind": "draw",
+ "size": [
+  160,
+  128
+ ],
+ "background": "black",
+ "_about": "ds_pixelclock.py's hours and minutes: two digits of a 3x5 font, each cell an LED-like square that is lit in the chosen colour or black. Cell c<row><col> is bound to d.c<row><col>; columns 0-2 are the first digit, 4-6 the second, 3 the gap. Made by a loop: 35 cells on a 20 px pitch.",
+ "elements": [
+  {
+   "id": "c00",
+   "type": "fill",
+   "at": [
+    11,
+    15
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c00",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c01",
+   "type": "fill",
+   "at": [
+    31,
+    15
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c01",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c02",
+   "type": "fill",
+   "at": [
+    51,
+    15
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c02",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c04",
+   "type": "fill",
+   "at": [
+    91,
+    15
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c04",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c05",
+   "type": "fill",
+   "at": [
+    111,
+    15
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c05",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c06",
+   "type": "fill",
+   "at": [
+    131,
+    15
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c06",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c10",
+   "type": "fill",
+   "at": [
+    11,
+    35
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c10",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c11",
+   "type": "fill",
+   "at": [
+    31,
+    35
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c11",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c12",
+   "type": "fill",
+   "at": [
+    51,
+    35
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c12",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c14",
+   "type": "fill",
+   "at": [
+    91,
+    35
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c14",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c15",
+   "type": "fill",
+   "at": [
+    111,
+    35
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c15",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c16",
+   "type": "fill",
+   "at": [
+    131,
+    35
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c16",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c20",
+   "type": "fill",
+   "at": [
+    11,
+    55
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c20",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c21",
+   "type": "fill",
+   "at": [
+    31,
+    55
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c21",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c22",
+   "type": "fill",
+   "at": [
+    51,
+    55
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c22",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c24",
+   "type": "fill",
+   "at": [
+    91,
+    55
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c24",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c25",
+   "type": "fill",
+   "at": [
+    111,
+    55
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c25",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c26",
+   "type": "fill",
+   "at": [
+    131,
+    55
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c26",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c30",
+   "type": "fill",
+   "at": [
+    11,
+    75
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c30",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c31",
+   "type": "fill",
+   "at": [
+    31,
+    75
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c31",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c32",
+   "type": "fill",
+   "at": [
+    51,
+    75
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c32",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c34",
+   "type": "fill",
+   "at": [
+    91,
+    75
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c34",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c35",
+   "type": "fill",
+   "at": [
+    111,
+    75
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c35",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c36",
+   "type": "fill",
+   "at": [
+    131,
+    75
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c36",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c40",
+   "type": "fill",
+   "at": [
+    11,
+    95
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c40",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c41",
+   "type": "fill",
+   "at": [
+    31,
+    95
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c41",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c42",
+   "type": "fill",
+   "at": [
+    51,
+    95
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c42",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c44",
+   "type": "fill",
+   "at": [
+    91,
+    95
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c44",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c45",
+   "type": "fill",
+   "at": [
+    111,
+    95
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c45",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "c46",
+   "type": "fill",
+   "at": [
+    131,
+    95
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.c46",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  }
+ ]
+}

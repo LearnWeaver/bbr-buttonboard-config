@@ -1,0 +1,21 @@
+{ "v": 1,
+  "name": "cricket-match",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_cricket.py with --team: the followed match's innings in the order batted (four in a Test), each side's short name (gold for yours), runs/wickets and overs, the innings being batted on a green band; the ground and the series when there is room; then the API's status line, green when your team won and red when it lost. The title is the match's place in its series with its format (2ND T20I, T20 FINAL).",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "match.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "match.title", "colour": "white", "paper": {"map": "match.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "rows", "type": "list", "at": [0, 20], "rows": 4, "pitch": 17, "bind": "match.rows", "highlight": {"bind": "match.batting", "colour": "#0B3D1E"},
+      "row": [
+        {"id": "team", "type": "text", "at": [2, 0], "max": 3, "bind": "team", "colour": {"map": "mine", "true": "#FFC400", "else": "white"}},
+        {"id": "score", "type": "text", "at": [104, 0], "align": "right", "max": 5, "bind": "score", "colour": "white"},
+        {"id": "overs", "type": "text", "at": [158, 0], "align": "right", "max": 4, "bind": "overs", "colour": "#6B6B6B"}
+      ] },
+    {"id": "venue", "type": "text", "at": [80, 55], "align": "centre", "max": 13, "bind": "match.venue", "colour": "#9A9A9A"},
+    {"id": "series", "type": "text", "at": [80, 72], "align": "centre", "max": 13, "bind": "match.series", "colour": "#6B6B6B"},
+    {"id": "rule", "type": "fill", "at": [0, 90], "size": [160, 1], "colour": "#303030"},
+    {"id": "status1", "type": "text", "at": [80, 93], "align": "centre", "max": 13, "bind": "match.status1", "colour": {"map": "match.tone", "won": "#00D050", "lost": "#FF5040", "else": "white"}},
+    {"id": "status2", "type": "text", "at": [80, 110], "align": "centre", "max": 13, "bind": "match.status2", "colour": {"map": "match.tone", "won": "#00D050", "lost": "#FF5040", "else": "white"}}
+  ] }

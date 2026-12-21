@@ -1,0 +1,20 @@
+{ "v": 1,
+  "name": "night-moon",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_night.py's moon: the moon itself is drawn by the script on a layer of its own in the left column (x 0-62, y 3-66), lit as far as its phase and turned as it stands when highest from the place. Beside it the phase's name on two lines and the part lit in big digits; under it the next full or new moon, whichever is sooner: its day and time (or date, a week or more off) and a countdown.",
+  "elements": [
+    { "id": "word1", "type": "text", "at": [64, 2], "bind": "moon.word1", "max": 8,
+      "colour": { "map": "moon.state", "full": "#FFE680", "new": "#8A9AC8", "else": "#F0EAD0" } },
+    { "id": "word2", "type": "text", "at": [64, 18], "bind": "moon.word2", "max": 8,
+      "colour": { "map": "moon.state", "full": "#FFE680", "new": "#8A9AC8", "else": "#F0EAD0" } },
+    { "id": "lit", "type": "digits", "at": [85, 38], "digit": [18, 28, 3, 3], "count": 3, "bind": "moon.lit", "suffix": "%",
+      "colour": { "map": "moon.state", "new": "#5A6A98", "else": "white" } },
+
+    { "id": "rule", "type": "fill", "at": [0, 72], "size": [160, 1], "colour": "#303030" },
+    { "id": "next", "type": "text", "at": [0, 76], "bind": "moon.next",
+      "colour": { "map": "moon.next_kind", "full": "#FFE680", "else": "#8A9AC8" } },
+    { "id": "when", "type": "text", "at": [0, 93], "bind": "moon.when", "max": 13, "colour": "#C8C8C8" },
+    { "id": "left", "type": "text", "at": [0, 110], "bind": "moon.left", "max": 13, "colour": "white" }
+  ] }

@@ -1,0 +1,55 @@
+{
+ "v": 1,
+ "name": "pixel-colon",
+ "kind": "draw",
+ "size": [
+  160,
+  128
+ ],
+ "background": "black",
+ "_about": "ds_pixelclock.py's colon: two cells, on the second and fourth rows of the digits beside it, lit on even seconds.",
+ "elements": [
+  {
+   "id": "top",
+   "type": "fill",
+   "at": [
+    71,
+    35
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.top",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  },
+  {
+   "id": "bottom",
+   "type": "fill",
+   "at": [
+    71,
+    75
+   ],
+   "size": [
+    18,
+    18
+   ],
+   "colour": {
+    "map": "d.bottom",
+    "white": "#F2F2F2",
+    "amber": "#FFB000",
+    "green": "#30E070",
+    "red": "#FF4038",
+    "blue": "#4AA8FF",
+    "else": "black"
+   }
+  }
+ ]
+}

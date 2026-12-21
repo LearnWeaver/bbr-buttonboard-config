@@ -1,0 +1,29 @@
+{ "v": 1,
+  "name": "mlb-scores",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_mlb.py with no --team: the day's games three at a time, each its two sides and their runs (the loser of a finished game in grey) and where it is: the inning and outs in green while on, FINAL, or the local start time in blue. With no games (mode off), the days to opening day and last season's champion.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "scores.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#14307A"}},
+    {"id": "stripe", "type": "fill", "at": [0, 18], "size": [160, 1], "colour": {"map": "scores.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#C8102E"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "scores.title", "colour": "white", "paper": {"map": "scores.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#14307A"}},
+    {"id": "rows", "type": "list", "at": [0, 22], "rows": 3, "pitch": 35, "bind": "scores.rows",
+      "row": [
+        {"id": "a", "type": "text", "at": [6, 0], "max": 3, "bind": "a", "colour": {"map": "aw", "lost": "#8A8A8A", "else": "white"}},
+        {"id": "ar", "type": "text", "at": [76, 0], "align": "right", "max": 2, "bind": "ar", "colour": {"map": "aw", "lost": "#8A8A8A", "else": "white"}},
+        {"id": "h", "type": "text", "at": [6, 16], "max": 3, "bind": "h", "colour": {"map": "hw", "lost": "#8A8A8A", "else": "white"}},
+        {"id": "hr", "type": "text", "at": [76, 16], "align": "right", "max": 2, "bind": "hr", "colour": {"map": "hw", "lost": "#8A8A8A", "else": "white"}},
+        {"id": "s1", "type": "text", "at": [156, 0], "align": "right", "max": 6, "bind": "s1", "colour": {"map": "state", "live": "#00D050", "pre": "#7FA7FF", "else": "#9A9A9A"}},
+        {"id": "s2", "type": "text", "at": [156, 16], "align": "right", "max": 6, "bind": "s2", "colour": "#9A9A9A"},
+        {"id": "sep", "type": "fill", "at": [0, 33], "size": [160, 1], "colour": "#303030"}
+      ] },
+    {"id": "o_label", "type": "text", "at": [80, 22], "align": "centre", "max": 13, "bind": "scores.o_label", "colour": "#9A9A9A"},
+    {"id": "o_days", "type": "digits", "at": [24, 40], "digit": [22, 34, 4, 4], "count": 2, "bind": "scores.o_days", "colour": "white", "suffix": " DAYS"},
+    {"id": "o_days3", "type": "digits", "at": [11, 40], "digit": [22, 34, 4, 4], "count": 3, "bind": "scores.o_days3", "colour": "white", "suffix": " DAYS"},
+    {"id": "o_today", "type": "text", "at": [80, 50], "align": "centre", "max": 13, "bind": "scores.o_today", "colour": "#FFC400"},
+    {"id": "rule", "type": "fill", "at": [0, 78], "size": [160, 1], "colour": {"map": "scores.mode", "off": "#303030"}},
+    {"id": "line1", "type": "text", "at": [80, 80], "align": "centre", "max": 13, "bind": "scores.line1", "colour": {"map": "scores.tone1", "good": "#00D050", "bad": "#FF5040", "gold": "#FFC400", "dim": "#9A9A9A", "blue": "#7FA7FF", "else": "white"}},
+    {"id": "line2", "type": "text", "at": [80, 96], "align": "centre", "max": 13, "bind": "scores.line2", "colour": {"map": "scores.tone2", "good": "#00D050", "bad": "#FF5040", "gold": "#FFC400", "dim": "#9A9A9A", "blue": "#7FA7FF", "else": "white"}},
+    {"id": "line3", "type": "text", "at": [80, 112], "align": "centre", "max": 13, "bind": "scores.line3", "colour": {"map": "scores.tone3", "good": "#00D050", "bad": "#FF5040", "gold": "#FFC400", "dim": "#9A9A9A", "blue": "#7FA7FF", "else": "white"}}
+  ] }

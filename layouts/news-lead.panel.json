@@ -1,0 +1,17 @@
+{ "v": 1,
+  "name": "news-lead",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_news.py: the current headline, word-wrapped over five lines with an ellipsis when it runs on, the feed's name in the title bar (amber when it has not been fetched for thirty minutes), and at the foot how long ago the story was published, green inside the hour, with its place in the feed.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "lead.bar", "stale": "#7A5A00", "else": "#A01818"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "lead.title", "colour": "white", "paper": {"map": "lead.bar", "stale": "#7A5A00", "else": "#A01818"}},
+    {"id": "lines", "type": "list", "at": [0, 21], "rows": 5, "pitch": 17, "bind": "lead.lines",
+      "row": [
+        {"id": "t", "type": "text", "at": [2, 0], "max": 13, "bind": "t", "colour": "white"}
+      ] },
+    {"id": "rule", "type": "fill", "at": [0, 107], "size": [160, 1], "colour": "#303030"},
+    {"id": "age", "type": "text", "at": [2, 110], "max": 8, "bind": "lead.age", "colour": {"thresholds": [[0, "#00D050"], [60, "#9A9A9A"]], "bind": "lead.mins", "else": "#9A9A9A"}},
+    {"id": "pos", "type": "text", "at": [158, 110], "align": "right", "max": 5, "bind": "lead.pos", "colour": "#6B6B6B"}
+  ] }

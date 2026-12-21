@@ -1,0 +1,22 @@
+{ "v": 1,
+  "name": "tapo-home",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_tapo.py's devices: how many answer, then each device's name, how long it has been on (or OFF, or GONE when it stopped answering) and its Wi-Fi signal as three cells; the last change seen, at the bottom.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "value": "DEVICES", "colour": "white" },
+    { "id": "online", "type": "text", "at": [160, 0], "align": "right", "bind": "home.online",
+      "colour": { "map": "home.all_online", "true": "#00D050", "else": "#FFA000" } },
+    { "id": "rows", "type": "list", "at": [0, 19], "rows": 5, "pitch": 18, "bind": "devices",
+      "row": [
+        { "id": "name", "type": "text", "at": [0, 1], "bind": "name", "max": 7,
+          "colour": { "map": "state", "gone": "#FF3838", "else": "#C8C8C8" } },
+        { "id": "for", "type": "text", "at": [134, 1], "align": "right", "bind": "for",
+          "colour": { "map": "state", "on": "#FFC400", "gone": "#FF3838", "else": "#505050" } },
+        { "id": "signal", "type": "cells", "at": [138, 4], "size": [22, 10], "n": 3, "gap": 2, "bind": "signal",
+          "max": 3, "colour": "#7FA7FF", "off": "#202020" }
+      ] },
+    { "id": "rule", "type": "fill", "at": [0, 108], "size": [160, 1], "colour": "#303030" },
+    { "id": "event", "type": "text", "at": [0, 112], "bind": "home.event", "scroll": true, "colour": "#9A9A9A" }
+  ] }

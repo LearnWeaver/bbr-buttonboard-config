@@ -2,7 +2,7 @@
 // (PROTOCOL.md §9.4), one at a time or every one that needs it; the main
 // module by its own USB drive, since a browser cannot write to RPI-RP2.
 // Every image is checked against the list before it is sent.
-import { state, setStatus, render as rerender, refreshTiles, lastLeds } from '../app.js';
+import { state, setStatus, render as rerender, refreshTiles, lastLeds, PANEL } from '../app.js';
 import { tileFirmware, tileVersions, mainFirmware, mainVersions, tilesToUpdate, needsNewerMain } from '../firmware.js';
 import { tileTitle } from '../model.js';
 import { geom } from '../../src/tilegeom.js';
@@ -164,7 +164,7 @@ export function render(root) {
         ${open.has('main') ? mainList() : ''}
       </aside>
     </div>
-    <div class="foot"><a href="#board">Back to your board</a></div>`;
+    ${PANEL ? '' : '<div class="foot"><a href="#board">Back to your board</a></div>'}`;
   if (busy) showProgress();
 
   root.onclick = async (e) => {

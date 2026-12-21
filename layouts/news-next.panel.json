@@ -1,0 +1,16 @@
+{ "v": 1,
+  "name": "news-next",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_news.py: the three headlines after the current one, two lines each with an ellipsis when they run on, in the order they will come.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "next.bar", "stale": "#7A5A00", "else": "#A01818"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "next.title", "colour": "white", "paper": {"map": "next.bar", "stale": "#7A5A00", "else": "#A01818"}},
+    {"id": "rows", "type": "list", "at": [0, 20], "rows": 3, "pitch": 36, "bind": "next.rows",
+      "row": [
+        {"id": "a", "type": "text", "at": [2, 1], "max": 13, "bind": "a", "colour": "#D8D8D8"},
+        {"id": "b", "type": "text", "at": [2, 18], "max": 13, "bind": "b", "colour": "#D8D8D8"},
+        {"id": "rule", "type": "fill", "at": [0, 35], "size": [160, 1], "colour": "#303030"}
+      ] }
+  ] }

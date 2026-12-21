@@ -1,0 +1,20 @@
+{ "v": 1,
+  "name": "cricket-next",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_cricket.py with --team: the team's name, its next fixture (the other side, the day, the local start time and the format), and its last three results within the API's seven days: W in green or L in red (D, T, NR in grey), the other side and the margin.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "next.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "next.title", "colour": "white", "paper": {"map": "next.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "opp", "type": "text", "at": [80, 21], "align": "centre", "max": 13, "bind": "next.opp", "colour": "white"},
+    {"id": "day", "type": "text", "at": [80, 37], "align": "centre", "max": 13, "bind": "next.day", "colour": "#C8C8C8"},
+    {"id": "hour", "type": "text", "at": [80, 53], "align": "centre", "max": 13, "bind": "next.hour", "colour": "#7FA7FF"},
+    {"id": "rule", "type": "fill", "at": [0, 72], "size": [160, 1], "colour": "#303030"},
+    {"id": "results", "type": "list", "at": [0, 75], "rows": 3, "pitch": 17, "bind": "next.results",
+      "row": [
+        {"id": "res", "type": "text", "at": [2, 0], "max": 2, "bind": "res", "colour": {"map": "outcome", "won": "#00D050", "lost": "#FF5040", "else": "#9A9A9A"}},
+        {"id": "vs", "type": "text", "at": [20, 0], "max": 4, "bind": "opp", "colour": "white"},
+        {"id": "margin", "type": "text", "at": [158, 0], "align": "right", "max": 7, "bind": "margin", "colour": "#9A9A9A"}
+      ] }
+  ] }

@@ -1,0 +1,22 @@
+{ "v": 1,
+  "name": "frc-records",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_frc.py's season records from The Blue Alliance, one at a time: the figure in big digits (three of them, or four from 1000), the event and match, the alliance (gold when the team set with --team is in it; a combined score's six teams take the bottom row too), NO FOULS for a record TBA counts without foul points, and the record's place in the rotation (the season is on the third panel). The title bar turns amber when TBA has not answered for half an hour.",
+  "elements": [
+    { "id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": { "map": "stale", "true": "#7A5A00", "else": "#1F3F99" } },
+    { "id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "record.title", "colour": "white",
+      "paper": { "map": "stale", "true": "#7A5A00", "else": "#1F3F99" } },
+    { "id": "v3", "type": "digits", "at": [37, 21], "digit": [26, 40, 5, 4], "count": 3, "bind": "record.v3", "colour": "#FFC400" },
+    { "id": "v4", "type": "digits", "at": [22, 21], "digit": [26, 40, 5, 4], "count": 4, "bind": "record.v4", "colour": "#FFC400" },
+    { "id": "where", "type": "text", "at": [80, 64], "align": "centre", "max": 13, "bind": "record.where", "colour": "#C8C8C8" },
+    { "id": "line1", "type": "text", "at": [80, 80], "align": "centre", "max": 13, "bind": "record.line1",
+      "colour": { "map": "record.mine", "true": "#FFC400", "else": "white" } },
+    { "id": "line2", "type": "text", "at": [80, 96], "align": "centre", "max": 13, "bind": "record.line2",
+      "colour": { "map": "record.mine", "true": "#FFC400", "else": "white" } },
+    { "id": "line3", "type": "text", "at": [80, 112], "align": "centre", "max": 13, "bind": "record.line3",
+      "colour": { "map": "record.mine", "true": "#FFC400", "else": "white" } },
+    { "id": "clean", "type": "text", "at": [0, 112], "max": 8, "bind": "record.clean", "colour": "#6B6B6B" },
+    { "id": "page", "type": "text", "at": [160, 112], "align": "right", "max": 3, "bind": "record.page", "colour": "#6B6B6B" }
+  ] }

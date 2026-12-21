@@ -1,0 +1,19 @@
+{ "v": 1,
+  "name": "stocks-list",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_stocks.py's watchlist: each symbol's change on the day, green up and red down, the chosen one highlighted; and how many are up and how many down.",
+  "elements": [
+    { "id": "up", "type": "text", "at": [2, 0], "bind": "up", "prefix": "UP ", "colour": "#00D050" },
+    { "id": "down", "type": "text", "at": [158, 0], "align": "right", "bind": "down", "prefix": "DOWN ",
+      "colour": "#FF3838" },
+    { "id": "rows", "type": "list", "at": [0, 19], "rows": 6, "pitch": 18, "bind": "list",
+      "highlight": { "bind": "chosen", "colour": "#1C2A44" },
+      "row": [
+        { "id": "label", "type": "text", "at": [2, 1], "bind": "label", "max": 6,
+          "colour": { "map": "chosen", "true": "white", "else": "#C8C8C8" } },
+        { "id": "pct", "type": "text", "at": [158, 1], "align": "right", "bind": "pct",
+          "colour": { "map": "dir", "up": "#00D050", "down": "#FF3838", "else": "#9A9A9A" } }
+      ] }
+  ] }

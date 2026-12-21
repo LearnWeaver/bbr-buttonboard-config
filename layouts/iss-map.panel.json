@@ -1,0 +1,9 @@
+{ "v": 1,
+  "name": "iss-map",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_iss.py's map: the world from 180 W to 180 E and 80 N to 62 S, land and sea, with night shaded where the sun has set. The picture is made by the script and stored in slot 28 or 29, taking turns, every 30 minutes. Over it, on layers of the script's own: the ISS (a white square), its ground track for the next orbit (yellow in sunlight, grey in Earth's shadow), 20 minutes of trail behind it, and the place in magenta.",
+  "elements": [
+    { "id": "world", "type": "picture", "slot": 28 }
+  ] }

@@ -1,0 +1,24 @@
+{ "v": 1,
+  "name": "nfl-scores",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_nfl.py with no --team: the first three of six games of the week's scoreboard, live first, then the ones to come, then the finals. Each is the away club over the home club with their scores, a football by the side with the ball, and on the right the quarter and clock (green while live), the day and local kickoff, or FINAL. A final's loser is grey.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "scores.bar", "stale": "#7A5A00", "live": "#0B6E2E", "rz": "#A01818", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "scores.title", "colour": "white", "paper": {"map": "scores.bar", "stale": "#7A5A00", "live": "#0B6E2E", "rz": "#A01818", "else": "#1F3F99"}},
+    {"id": "empty1", "type": "text", "at": [80, 48], "align": "centre", "max": 13, "bind": "scores.empty1", "colour": "#9A9A9A"},
+    {"id": "empty2", "type": "text", "at": [80, 64], "align": "centre", "max": 13, "bind": "scores.empty2", "colour": "#6B6B6B"},
+    {"id": "rows", "type": "list", "at": [0, 20], "rows": 3, "pitch": 36, "bind": "scores.rows",
+      "row": [
+        {"id": "a", "type": "text", "at": [4, 1], "max": 3, "bind": "a", "colour": {"map": "wa", "lose": "#6B6B6B", "else": "white"}},
+        {"id": "pa", "type": "fill", "at": [42, 6], "size": [8, 5], "colour": {"map": "pa", "ball": "#B5652B"}},
+        {"id": "as", "type": "text", "at": [84, 1], "align": "right", "max": 2, "bind": "as", "colour": {"map": "wa", "lose": "#6B6B6B", "win": "white", "else": "#FFC400"}},
+        {"id": "s1", "type": "text", "at": [158, 1], "align": "right", "max": 6, "bind": "s1", "colour": {"map": "live", "true": "#00D050", "else": "#9A9A9A"}},
+        {"id": "b", "type": "text", "at": [4, 18], "max": 3, "bind": "b", "colour": {"map": "wb", "lose": "#6B6B6B", "else": "white"}},
+        {"id": "pb", "type": "fill", "at": [42, 23], "size": [8, 5], "colour": {"map": "pb", "ball": "#B5652B"}},
+        {"id": "bs", "type": "text", "at": [84, 18], "align": "right", "max": 2, "bind": "bs", "colour": {"map": "wb", "lose": "#6B6B6B", "win": "white", "else": "#FFC400"}},
+        {"id": "s2", "type": "text", "at": [158, 18], "align": "right", "max": 6, "bind": "s2", "colour": {"map": "live", "true": "white", "else": "#9A9A9A"}},
+        {"id": "rule", "type": "fill", "at": [0, 35], "size": [160, 1], "colour": "#202020"}
+      ] }
+  ] }

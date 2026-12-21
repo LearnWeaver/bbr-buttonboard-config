@@ -1,0 +1,17 @@
+{ "v": 1,
+  "name": "sysmon-mem",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_sysmon3.py's memory: in use as a gauge and big digits, swap in use, used of total.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "value": "MEM", "colour": "white" },
+    { "id": "swap", "type": "text", "at": [160, 0], "align": "right", "bind": "mem.swap", "prefix": "SWAP ",
+      "colour": "#9A9A9A" },
+    { "id": "gauge", "type": "cells", "at": [4, 22], "size": [152, 12], "n": 10, "gap": 2, "bind": "mem.pct",
+      "max": 100, "colour": { "thresholds": [[0, "#00E040"], [70, "#FFB000"], [90, "#FF2020"]] }, "off": "#141414" },
+    { "id": "pct", "type": "digits", "at": [34, 42], "digit": [34, 58, 7, 6], "count": 2, "bind": "mem.pct",
+      "colour": { "thresholds": [[0, "#00E040"], [70, "#FFB000"], [90, "#FF2020"]] }, "suffix": "%" },
+    { "id": "used", "type": "text", "at": [80, 110], "align": "centre", "bind": ["mem.used", "mem.total"],
+      "fmt": "%s of %s", "colour": "#9A9A9A" }
+  ] }

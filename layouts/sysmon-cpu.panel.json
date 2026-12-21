@@ -1,0 +1,17 @@
+{ "v": 1,
+  "name": "sysmon-cpu",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_sysmon3.py's CPU: all cores together as a gauge and big digits, the core count, the load average.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "value": "CPU", "colour": "white" },
+    { "id": "cores", "type": "text", "at": [160, 0], "align": "right", "bind": "cpu.cores", "fmt": "%d CORES",
+      "colour": "#9A9A9A" },
+    { "id": "gauge", "type": "cells", "at": [4, 22], "size": [152, 12], "n": 10, "gap": 2, "bind": "cpu.pct",
+      "max": 100, "colour": { "thresholds": [[0, "#00E040"], [50, "#FFB000"], [80, "#FF2020"]] }, "off": "#141414" },
+    { "id": "pct", "type": "digits", "at": [34, 42], "digit": [34, 58, 7, 6], "count": 2, "bind": "cpu.pct",
+      "colour": { "thresholds": [[0, "#00E040"], [50, "#FFB000"], [80, "#FF2020"]] }, "suffix": "%" },
+    { "id": "load", "type": "text", "at": [80, 110], "align": "centre", "bind": ["cpu.load1", "cpu.load5"],
+      "fmt": "LOAD %.1f %.1f", "colour": "#9A9A9A" }
+  ] }

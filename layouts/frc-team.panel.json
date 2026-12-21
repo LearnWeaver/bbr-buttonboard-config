@@ -1,0 +1,23 @@
+{ "v": 1,
+  "name": "frc-team",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_frc.py's team: the nickname in the title bar, the number in big digits (one element each for up to three, four and five digits, so each is centred), where they are from and their rookie year; then their latest event (green while it is on), their rank there, top eight in green, and their W-L-T there, playoffs included.",
+  "elements": [
+    { "id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": { "map": "stale", "true": "#7A5A00", "else": "#1F3F99" } },
+    { "id": "nick", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "scroll": true, "bind": "team.nick",
+      "colour": "white", "paper": { "map": "stale", "true": "#7A5A00", "else": "#1F3F99" } },
+    { "id": "n3", "type": "digits", "at": [40, 21], "digit": [24, 36, 5, 4], "count": 3, "bind": "team.n3", "colour": "#7FA7FF" },
+    { "id": "n4", "type": "digits", "at": [26, 21], "digit": [24, 36, 5, 4], "count": 4, "bind": "team.n4", "colour": "#7FA7FF" },
+    { "id": "n5", "type": "digits", "at": [12, 21], "digit": [24, 36, 5, 4], "count": 5, "bind": "team.n5", "colour": "#7FA7FF" },
+    { "id": "place", "type": "text", "at": [80, 61], "align": "centre", "max": 13, "bind": "team.place", "colour": "#C8C8C8" },
+    { "id": "rookie-label", "type": "text", "at": [2, 77], "value": "ROOKIE", "colour": "#6B6B6B" },
+    { "id": "rookie", "type": "text", "at": [158, 77], "align": "right", "max": 4, "bind": "team.rookie", "colour": "#9A9A9A" },
+    { "id": "rule", "type": "fill", "at": [0, 95], "size": [160, 1], "colour": "#303030" },
+    { "id": "event", "type": "text", "at": [2, 97], "max": 13, "bind": "team.event",
+      "colour": { "map": "team.live", "true": "#00D050", "else": "white" } },
+    { "id": "rank", "type": "text", "at": [2, 112], "max": 7, "bind": "team.rank",
+      "colour": { "map": "team.seed", "top": "#00D050", "else": "#C8C8C8" } },
+    { "id": "wlt", "type": "text", "at": [158, 112], "align": "right", "max": 6, "bind": "team.wlt", "colour": "white" }
+  ] }

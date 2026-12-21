@@ -1,0 +1,23 @@
+{ "v": 1,
+  "name": "battery-pods",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_batteries.py's AirPods, or whatever headphones are connected: their name, then left, right and case as bars with percents, a bud that is missing as -- on an unlit bar; headphones with one battery have one row. With none connected it says so.",
+  "elements": [
+    { "id": "name", "type": "text", "at": [0, 0], "bind": "pods.name", "max": 13, "colour": "white" },
+    { "id": "rule", "type": "fill", "at": [0, 17], "size": [160, 1], "colour": "#303030" },
+    { "id": "rows", "type": "list", "at": [0, 22], "rows": 3, "pitch": 35, "bind": "pods.rows",
+      "row": [
+        { "id": "part", "type": "text", "at": [0, 0], "bind": "label", "max": 8,
+          "colour": { "map": "tone", "gone": "#6B6B6B", "else": "#C8C8C8" } },
+        { "id": "level", "type": "text", "at": [160, 0], "align": "right", "bind": "text",
+          "colour": { "map": "tone", "low": "#FF2020", "mid": "#FFB000", "ok": "#00E040", "charging": "#00C8C8",
+                      "else": "#6B6B6B" } },
+        { "id": "bar", "type": "bar", "at": [0, 18], "size": [160, 10], "bind": "pct",
+          "colour": { "map": "tone", "low": "#FF2020", "mid": "#FFB000", "ok": "#00E040", "charging": "#00C8C8",
+                      "else": "#6B6B6B" }, "off": "#141414" }
+      ] },
+    { "id": "none1", "type": "text", "at": [80, 44], "align": "centre", "bind": "pods.none1", "colour": "#9A9A9A" },
+    { "id": "none2", "type": "text", "at": [80, 62], "align": "centre", "bind": "pods.none2", "colour": "#6B6B6B" }
+  ] }

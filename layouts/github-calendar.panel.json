@@ -1,0 +1,41 @@
+{ "v": 1,
+  "name": "github-calendar",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_github.py's contributions: the graph's last 22 weeks, a column a week from Sunday at the top, in GitHub's greens, the user in the title; then this year's total, the current streak in days (today counts once it has one) and today's count. Without a token there is no graph to read, so the grid is the user's public events over the last 90 days, their count and streak, and TOKEN: GRAPH. The title bar turns amber when GitHub has not answered for half an hour.",
+  "elements": [
+    { "id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": { "map": "cal.bar", "stale": "#7A5A00", "else": "#216E39" } },
+    { "id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "cal.title", "colour": "white",
+      "paper": { "map": "cal.bar", "stale": "#7A5A00", "else": "#216E39" } },
+    { "id": "grid", "type": "list", "at": [3, 21], "rows": 7, "pitch": 7, "width": 153, "bind": "cal.grid",
+      "row": [
+        { "id": "w0", "type": "fill", "at": [0, 0], "size": [6, 6], "colour": { "map": "w0", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w1", "type": "fill", "at": [7, 0], "size": [6, 6], "colour": { "map": "w1", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w2", "type": "fill", "at": [14, 0], "size": [6, 6], "colour": { "map": "w2", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w3", "type": "fill", "at": [21, 0], "size": [6, 6], "colour": { "map": "w3", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w4", "type": "fill", "at": [28, 0], "size": [6, 6], "colour": { "map": "w4", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w5", "type": "fill", "at": [35, 0], "size": [6, 6], "colour": { "map": "w5", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w6", "type": "fill", "at": [42, 0], "size": [6, 6], "colour": { "map": "w6", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w7", "type": "fill", "at": [49, 0], "size": [6, 6], "colour": { "map": "w7", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w8", "type": "fill", "at": [56, 0], "size": [6, 6], "colour": { "map": "w8", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w9", "type": "fill", "at": [63, 0], "size": [6, 6], "colour": { "map": "w9", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w10", "type": "fill", "at": [70, 0], "size": [6, 6], "colour": { "map": "w10", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w11", "type": "fill", "at": [77, 0], "size": [6, 6], "colour": { "map": "w11", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w12", "type": "fill", "at": [84, 0], "size": [6, 6], "colour": { "map": "w12", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w13", "type": "fill", "at": [91, 0], "size": [6, 6], "colour": { "map": "w13", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w14", "type": "fill", "at": [98, 0], "size": [6, 6], "colour": { "map": "w14", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w15", "type": "fill", "at": [105, 0], "size": [6, 6], "colour": { "map": "w15", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w16", "type": "fill", "at": [112, 0], "size": [6, 6], "colour": { "map": "w16", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w17", "type": "fill", "at": [119, 0], "size": [6, 6], "colour": { "map": "w17", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w18", "type": "fill", "at": [126, 0], "size": [6, 6], "colour": { "map": "w18", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w19", "type": "fill", "at": [133, 0], "size": [6, 6], "colour": { "map": "w19", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w20", "type": "fill", "at": [140, 0], "size": [6, 6], "colour": { "map": "w20", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } },
+        { "id": "w21", "type": "fill", "at": [147, 0], "size": [6, 6], "colour": { "map": "w21", "0": "#21262D", "1": "#0E4429", "2": "#006D32", "3": "#26A641", "4": "#39D353" } }
+      ] },
+    { "id": "rows", "type": "list", "at": [2, 74], "rows": 3, "pitch": 18, "width": 156, "bind": "cal.rows",
+      "row": [
+        { "id": "l", "type": "text", "at": [0, 0], "max": 13, "bind": "l", "colour": { "map": "k", "note": "#D29922", "else": "#9A9A9A" } },
+        { "id": "v", "type": "text", "at": [156, 0], "align": "right", "max": 8, "bind": "v", "colour": { "map": "k", "green": "#3FB950", "else": "#6E7681" } }
+      ] }
+  ] }

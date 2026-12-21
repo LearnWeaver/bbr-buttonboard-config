@@ -1,0 +1,25 @@
+{ "v": 1,
+  "name": "night-planets",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_night.py's planets: those that can be seen tonight, brightest first, each on two lines: its name in its own colour, where to look (compass point and degrees up) when it is best seen, and when that is (BEST, or DUSK and DAWN for Mercury and Venus, BEST NOW when it is now). Four fit; with all five, the fourth row names the faintest two. With three or fewer, the next major meteor shower whose radiant rises well at the place is at the foot. With none, NO PLANETS TONIGHT.",
+  "elements": [
+    { "id": "rows", "type": "list", "at": [0, 0], "rows": 4, "pitch": 32, "bind": "planets.rows",
+      "row": [
+        { "id": "row-name", "type": "text", "at": [2, 0], "bind": "name", "max": 9,
+          "colour": { "map": "kind", "mercury": "#C8B8A0", "venus": "#FFF4C0", "mars": "#FF7A4A", "jupiter": "#F0C890",
+                      "saturn": "#E8C860", "else": "#C8C8C8" } },
+        { "id": "row-where", "type": "text", "at": [151, 0], "align": "right", "bind": "where", "max": 5, "colour": "white" },
+        { "id": "row-deg", "type": "rect", "at": [153, 1], "size": [4, 4],
+          "colour": { "map": "kind", "mercury": "white", "venus": "white", "mars": "white", "jupiter": "white", "saturn": "white" } },
+        { "id": "row-when", "type": "text", "at": [2, 16], "bind": "when", "max": 13,
+          "colour": { "map": "kind", "more": "#C8C8C8", "else": "#9A9A9A" } }
+      ] },
+    { "id": "msg1", "type": "text", "at": [80, 28], "align": "centre", "bind": "planets.msg1", "max": 13, "colour": "#9A9A9A" },
+    { "id": "msg2", "type": "text", "at": [80, 44], "align": "centre", "bind": "planets.msg2", "max": 13, "colour": "#9A9A9A" },
+
+    { "id": "foot-rule", "type": "fill", "at": [0, 94], "size": [160, 1], "colour": { "map": "planets.foot.name", "else": "#303030" } },
+    { "id": "foot-name", "type": "text", "at": [2, 96], "bind": "planets.foot.name", "max": 13, "colour": "#60D0FF" },
+    { "id": "foot-when", "type": "text", "at": [2, 112], "bind": "planets.foot.when", "max": 13, "colour": "#9A9A9A" }
+  ] }

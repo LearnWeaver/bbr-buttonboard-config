@@ -1,0 +1,23 @@
+{ "v": 1,
+  "name": "mlb-next",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_mlb.py with --team: the team's next game after the one on the game panel (v at home, @ away, the day and local start time), then its last three results: W in green or L in red, its runs first, and the other side. In the off-season, the first spring game, then next season's opening series.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "next.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#14307A"}},
+    {"id": "stripe", "type": "fill", "at": [0, 18], "size": [160, 1], "colour": {"map": "next.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#C8102E"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "next.title", "colour": "white", "paper": {"map": "next.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#14307A"}},
+    {"id": "opp", "type": "text", "at": [80, 22], "align": "centre", "max": 13, "bind": "next.opp", "colour": "white"},
+    {"id": "day", "type": "text", "at": [80, 38], "align": "centre", "max": 13, "bind": "next.day", "colour": "#C8C8C8"},
+    {"id": "hour", "type": "text", "at": [80, 54], "align": "centre", "max": 13, "bind": "next.hour", "colour": "#7FA7FF"},
+    {"id": "rule", "type": "fill", "at": [0, 73], "size": [160, 1], "colour": "#303030"},
+    {"id": "rows", "type": "list", "at": [0, 76], "rows": 3, "pitch": 17, "bind": "next.rows",
+      "row": [
+        {"id": "label", "type": "text", "at": [80, 0], "align": "centre", "max": 13, "bind": "label", "colour": "#9A9A9A"},
+        {"id": "res", "type": "text", "at": [4, 0], "max": 1, "bind": "res", "colour": {"map": "outcome", "won": "#00D050", "lost": "#FF5040", "else": "#9A9A9A"}},
+        {"id": "score", "type": "text", "at": [24, 0], "max": 5, "bind": "score", "colour": "white"},
+        {"id": "rday", "type": "text", "at": [4, 0], "max": 6, "bind": "day", "colour": "#C8C8C8"},
+        {"id": "ropp", "type": "text", "at": [156, 0], "align": "right", "max": 5, "bind": "opp", "colour": "#9A9A9A"}
+      ] }
+  ] }

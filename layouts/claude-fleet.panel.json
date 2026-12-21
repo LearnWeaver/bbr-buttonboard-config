@@ -1,0 +1,25 @@
+{ "v": 1,
+  "name": "claude-fleet",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_claude.py's fleet: every agent, a row each, the chosen one (`chosen`) highlighted.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "value": "AGENTS", "colour": "white" },
+    { "id": "summary", "type": "text", "at": [160, 0], "align": "right", "bind": "summary",
+      "colour": { "thresholds": [[0, "#9A9A9A"], [1, "#FFB000"]], "bind": "waiting" } },
+    { "id": "rows", "type": "list", "at": [0, 17], "rows": 6, "pitch": 16, "bind": "fleet",
+      "highlight": { "bind": "chosen", "colour": "#1C2A44" },
+      "row": [
+        { "id": "dot", "type": "fill", "at": [3, 4], "size": [8, 8],
+          "colour": { "map": "state", "thinking": "#3A7BFF", "reading": "#00C8C8", "editing": "#FF8C1A",
+                      "running": "#00D050", "waiting": "#FFB000", "error": "#FF2020", "done": "#C8C8C8" } },
+        { "id": "agent", "type": "text", "at": [14, 0], "bind": "name", "max": 8,
+          "colour": { "map": "chosen", "true": "white", "else": "#9A9A9A" } },
+        { "id": "state", "type": "text", "at": [160, 0], "align": "right", "bind": "state",
+          "label": { "map": "", "thinking": "THNK", "reading": "READ", "editing": "EDIT", "running": "RUN",
+                     "waiting": "WAIT", "error": "ERR", "done": "DONE" },
+          "colour": { "map": "state", "thinking": "#3A7BFF", "reading": "#00C8C8", "editing": "#FF8C1A",
+                      "running": "#00D050", "waiting": "#FFB000", "error": "#FF2020", "done": "#C8C8C8" } }
+      ] }
+  ] }

@@ -1,0 +1,23 @@
+{ "v": 1,
+  "name": "nba-game",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_nba.py with --team: the team's game. Live, away above home, each with a stripe of its team colour and the team you follow in gold, the scores in big digits, the quarter and the clock in a green title bar; then who leads, or a scoring run under way (9-0 LAL RUN), green when it is your team's and red when not, and the series or your top scorer. Before it, both records where the scores go, the local tip-off time and the TV network. After it, the loser's score dimmed, WIN or LOSE and by how much, and the game's top scorer. Once the season is over, its record and how it ended; with a team it does not know, DID YOU MEAN and the nearest.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "game.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "game.title", "colour": "white", "paper": {"map": "game.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "stripe-a", "type": "fill", "at": [0, 21], "size": [5, 30], "colour": {"map": "game.a_team", "ATL": "#E03A3E", "BOS": "#00A050", "BKN": "#D8D8D8", "CHA": "#00A0C0", "CHI": "#CE1141", "CLE": "#B0204A", "DAL": "#1E80D0", "DEN": "#FEC524", "DET": "#1D5AC8", "GS": "#FDB927", "HOU": "#CE0E2D", "IND": "#FFD520", "LAC": "#C8102E", "LAL": "#7E4BC4", "MEM": "#5D76A9", "MIA": "#D0103A", "MIL": "#2E8B4E", "MIN": "#3A80C0", "NO": "#B4975A", "NY": "#F58426", "OKC": "#007AC1", "ORL": "#0077C0", "PHI": "#3060D0", "PHX": "#E56020", "POR": "#E03A3E", "SAC": "#7B4BB0", "SA": "#C4CED4", "TOR": "#D91244", "UTAH": "#79A3DC", "WSH": "#E31837"}},
+    {"id": "team-a", "type": "text", "at": [12, 28], "max": 4, "bind": "game.a_team", "colour": {"map": "game.a_mine", "true": "#FFC400", "else": "white"}},
+    {"id": "rec-a", "type": "text", "at": [154, 28], "align": "right", "max": 6, "bind": "game.a_rec", "colour": "#9A9A9A"},
+    {"id": "score-a", "type": "digits", "at": [84, 21], "digit": [22, 30, 4, 4], "count": 3, "bind": "game.a_score", "colour": {"map": "game.a_dim", "true": "#5A5A5A", "else": "white"}},
+    {"id": "stripe-h", "type": "fill", "at": [0, 55], "size": [5, 30], "colour": {"map": "game.h_team", "ATL": "#E03A3E", "BOS": "#00A050", "BKN": "#D8D8D8", "CHA": "#00A0C0", "CHI": "#CE1141", "CLE": "#B0204A", "DAL": "#1E80D0", "DEN": "#FEC524", "DET": "#1D5AC8", "GS": "#FDB927", "HOU": "#CE0E2D", "IND": "#FFD520", "LAC": "#C8102E", "LAL": "#7E4BC4", "MEM": "#5D76A9", "MIA": "#D0103A", "MIL": "#2E8B4E", "MIN": "#3A80C0", "NO": "#B4975A", "NY": "#F58426", "OKC": "#007AC1", "ORL": "#0077C0", "PHI": "#3060D0", "PHX": "#E56020", "POR": "#E03A3E", "SAC": "#7B4BB0", "SA": "#C4CED4", "TOR": "#D91244", "UTAH": "#79A3DC", "WSH": "#E31837"}},
+    {"id": "team-h", "type": "text", "at": [12, 62], "max": 4, "bind": "game.h_team", "colour": {"map": "game.h_mine", "true": "#FFC400", "else": "white"}},
+    {"id": "rec-h", "type": "text", "at": [154, 62], "align": "right", "max": 6, "bind": "game.h_rec", "colour": "#9A9A9A"},
+    {"id": "score-h", "type": "digits", "at": [84, 55], "digit": [22, 30, 4, 4], "count": 3, "bind": "game.h_score", "colour": {"map": "game.h_dim", "true": "#5A5A5A", "else": "white"}},
+    {"id": "c1", "type": "text", "at": [80, 28], "align": "centre", "max": 13, "bind": "game.c1", "colour": "#FFC400"},
+    {"id": "c2", "type": "text", "at": [80, 62], "align": "centre", "max": 13, "bind": "game.c2", "colour": "white"},
+    {"id": "rule", "type": "fill", "at": [0, 89], "size": [160, 1], "colour": "#303030"},
+    {"id": "line1", "type": "text", "at": [80, 92], "align": "centre", "max": 13, "bind": "game.line1", "colour": {"map": "game.tone", "good": "#00D050", "bad": "#FF5040", "when": "#7FA7FF", "else": "white"}},
+    {"id": "line2", "type": "text", "at": [80, 110], "align": "centre", "max": 13, "bind": "game.line2", "colour": "#9A9A9A"}
+  ] }

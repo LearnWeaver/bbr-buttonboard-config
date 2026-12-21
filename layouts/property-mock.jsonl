@@ -1,0 +1,3 @@
+{"houses": {"title": "HOUSES"}, "units": {"title": "UNITS"}, "market": {"place": "BRISBANE", "prelim": "FETCHING..."}}
+{"houses": {"title": "HOUSES"}, "units": {"title": "UNITS"}, "market": {"place": "BRISBANE", "prelim": "FETCHING..."}}
+{"houses": {"title": "HOUSES", "quarter": "Q4 26", "prelim": true, "k": 1090, "qtr": 1.3953488372093024, "qtr_s": "+1.4%", "yr": -1.0889292196007259, "yr_s": "-1.1%"}, "units": {"title": "UNITS", "quarter": "Q4 26", "prelim": true, "k": 815, "qtr": 1.1166253101736974, "qtr_s": "+1.1%", "yr": 2.5157232704402515, "yr_s": "+2.5%"}, "market": {"place": "BRISBANE", "sales": "13,308", "sales_q": "Q1 26", "sales_yr": 3.8065522620904835, "sales_yr_s": "+4%", "rent": 4.5, "rent_s": "+4.5%", "cash": 4.35, "prelim": "Q4 26 PRELIM"}}

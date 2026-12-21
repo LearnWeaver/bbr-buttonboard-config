@@ -1,0 +1,19 @@
+{ "v": 1,
+  "name": "nba-leaders",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_nba.py with no --team: the day's top scorers three at a time, each team's leading scorer in every game begun, the most points first: the name and the points (green while the game is on), then the game, the scorer's team first.",
+  "elements": [
+    {"id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "leaders.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "leaders.title", "colour": "white", "paper": {"map": "leaders.bar", "stale": "#7A5A00", "live": "#0B6E2E", "else": "#1F3F99"}},
+    {"id": "rows", "type": "list", "at": [0, 20], "rows": 3, "pitch": 36, "bind": "leaders.rows",
+      "row": [
+        {"id": "name", "type": "text", "at": [2, 1], "max": 10, "bind": "name", "colour": "white"},
+        {"id": "pts", "type": "text", "at": [158, 1], "align": "right", "max": 2, "bind": "pts", "colour": {"map": "live", "true": "#00D050", "else": "#FFC400"}},
+        {"id": "game", "type": "text", "at": [2, 18], "max": 13, "bind": "game", "colour": "#9A9A9A"},
+        {"id": "rule", "type": "fill", "at": [0, 35], "size": [160, 1], "colour": "#202020"}
+      ] },
+    {"id": "empty1", "type": "text", "at": [80, 48], "align": "centre", "max": 13, "bind": "leaders.empty1", "colour": "#9A9A9A"},
+    {"id": "empty2", "type": "text", "at": [80, 64], "align": "centre", "max": 13, "bind": "leaders.empty2", "colour": "#6B6B6B"}
+  ] }

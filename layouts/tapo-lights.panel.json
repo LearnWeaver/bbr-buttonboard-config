@@ -1,0 +1,19 @@
+{ "v": 1,
+  "name": "tapo-lights",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_tapo.py's lights: every Tapo light, and every plug that does not measure power (those are on the power panel): a swatch in the light's own colour (to the nearest 30 degrees of hue, or warm, white or cool), its name, and its brightness or OFF.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "value": "LIGHTS", "colour": "white" },
+    { "id": "on", "type": "text", "at": [160, 0], "align": "right", "bind": "lights_on", "suffix": " ON",
+      "colour": { "thresholds": [[0, "#6B6B6B"], [1, "#FFC400"]] } },
+    { "id": "rows", "type": "list", "at": [0, 19], "rows": 6, "pitch": 18, "bind": "lights",
+      "row": [
+        { "id": "swatch", "type": "fill", "at": [2, 3], "size": [10, 10], "colour": { "map": "swatch", "off": "#202020", "warm": "#FFB050", "white": "#FFE8C8", "cool": "#C8E0FF", "h0": "#FF2020", "h30": "#FF8000", "h60": "#FFE000", "h90": "#80FF00", "h120": "#00E040", "h150": "#00FF90", "h180": "#00E0E0", "h210": "#0090FF", "h240": "#2040FF", "h270": "#8030FF", "h300": "#E030FF", "h330": "#FF2080", "else": "#9A9A9A" } },
+        { "id": "name", "type": "text", "at": [16, 1], "bind": "name", "max": 8,
+          "colour": { "map": "on", "true": "white", "else": "#6B6B6B" } },
+        { "id": "level", "type": "text", "at": [160, 1], "align": "right", "bind": "level",
+          "colour": { "map": "on", "true": "#C8C8C8", "else": "#505050" } }
+      ] }
+  ] }

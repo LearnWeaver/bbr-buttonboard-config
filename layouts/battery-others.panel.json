@@ -1,0 +1,23 @@
+{ "v": 1,
+  "name": "battery-others",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_batteries.py's everything else: a mouse, keyboard or trackpad, other headphones, a phone, lowest first, each a name, a percent and a bar; charging ones in cyan. The header counts those at or below the feed's --low, or how many did not fit. With nothing connected it says so.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [0, 0], "value": "DEVICES", "colour": "white" },
+    { "id": "note", "type": "text", "at": [160, 0], "align": "right", "bind": "others.note",
+      "colour": { "map": "others.note_tone", "low": "#FF2020", "else": "#9A9A9A" } },
+    { "id": "rows", "type": "list", "at": [0, 20], "rows": 4, "pitch": 27, "bind": "others.rows",
+      "row": [
+        { "id": "name", "type": "text", "at": [0, 0], "bind": "label", "max": 8, "colour": "#C8C8C8" },
+        { "id": "level", "type": "text", "at": [160, 0], "align": "right", "bind": "text",
+          "colour": { "map": "tone", "low": "#FF2020", "mid": "#FFB000", "ok": "#00E040", "charging": "#00C8C8",
+                      "else": "#6B6B6B" } },
+        { "id": "bar", "type": "bar", "at": [0, 18], "size": [160, 5], "bind": "pct",
+          "colour": { "map": "tone", "low": "#FF2020", "mid": "#FFB000", "ok": "#00E040", "charging": "#00C8C8",
+                      "else": "#6B6B6B" }, "off": "#141414" }
+      ] },
+    { "id": "none1", "type": "text", "at": [80, 44], "align": "centre", "bind": "others.none1", "colour": "#9A9A9A" },
+    { "id": "none2", "type": "text", "at": [80, 62], "align": "centre", "bind": "others.none2", "colour": "#6B6B6B" }
+  ] }
