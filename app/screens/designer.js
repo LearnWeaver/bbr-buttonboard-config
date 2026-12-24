@@ -577,8 +577,8 @@ const txt = (k, v, label = k, attrs = '') => `<label class="dz-f"><span>${label}
 const hexOf = (c) => { try { const h = L.rgbHex(c); return h === 'off' ? '000000' : h; } catch { return '000000'; } };
 
 function swatch(path, c, placeholder = '#RRGGBB or a name') {
-  return `<span class="dz-colour"><input type="color" data-colour="${path}" value="#${hexOf(c ?? 'black').toLowerCase()}" aria-label="Colour">
-    <input type="text" class="dz-hex" data-colourtext="${path}" value="${esc(typeof c === 'string' ? c : '')}" placeholder="${placeholder}"></span>`;
+  return `<span class="dz-colour"><input type="color" data-colour="${esc(path)}" value="#${hexOf(c ?? 'black').toLowerCase()}" aria-label="Colour">
+    <input type="text" class="dz-hex" data-colourtext="${esc(path)}" value="${esc(typeof c === 'string' ? c : '')}" placeholder="${esc(placeholder)}"></span>`;
 }
 
 function sampleOf(v) {
@@ -797,19 +797,30 @@ function readFile(input, fn) {
   f.text().then(t => fn(f.name, t)).catch(e => { setStatus(`Could not read ${f.name}: ${e.message}`, 'fault'); rerender(); });
 }
 
+const BAD_KEY = new Set(['__proto__', 'constructor', 'prototype']);
+
 /** Set a dotted property path on an object, making objects on the way. */
 function setPath(o, path, v) {
   const ks = path.split('.');
+  if (ks.some(k => BAD_KEY.has(k))) return;
   let x = o;
-  for (const k of ks.slice(0, -1)) x = x[k] ??= {};
+  for (const k of ks.slice(0, -1)) {
+    if (!Object.prototype.hasOwnProperty.call(x, k) || typeof x[k] !== 'object' || x[k] === null) x[k] = {};
+    x = x[k];
+  }
   if (v === undefined) delete x[ks[ks.length - 1]]; else x[ks[ks.length - 1]] = v;
 }
-const getPath = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
+const getPath = (o, path) => path.split('.').reduce((x, k) => (BAD_KEY.has(k) ? undefined : x?.[k]), o);
 
 function setColour(path, value) {
   const el = selEl();
-  if (path.startsWith('lay.')) { lay()[path.slice(4)] = value; return; }
+  if (path.startsWith('lay.')) {
+    const k = path.slice(4);
+    if (!BAD_KEY.has(k)) lay()[k] = value;
+    return;
+  }
   const [key, ...rest] = path.split('.');
+  if (BAD_KEY.has(key)) return;
   if (!rest.length) { el[key] = value; return; }
   if (rest[0] === 'thresholds') { el[key].thresholds[+rest[1]][1] = value; return; }
   setPath(el, path, value);
@@ -1062,7 +1073,7 @@ function wire(root) {
 // Arrow keys nudge the selected element a pixel (ten with Shift), Delete or Backspace removes
 // it, Cmd/Ctrl-Z undoes and Shift-Cmd/Ctrl-Z (or Ctrl-Y) redoes, unless a field has the keys.
 document.addEventListener('keydown', (e) => {
-  if (location.hash !== '#designer') return;
+  if (!document.querySelector('#screen .designer')) return;
   if (e.target.closest?.('input, select, textarea, [contenteditable]')) return;
   const mod = e.metaKey || e.ctrlKey, k0 = e.key.toLowerCase();
   if (mod && (k0 === 'z' || k0 === 'y')) {

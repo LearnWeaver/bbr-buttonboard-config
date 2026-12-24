@@ -1,12 +1,14 @@
 // 2e · MIDI controller (midi, PROTOCOL.md §8.10). Click a key or press it on
 // the board, then pick the note, controller or program change it sends, or
 // let the music program choose: Learn takes the next note or CC it sends.
-// A knob sends a relative controller. Keys light when the program sends
+// A knob sends a relative controller, a slider a controller's 0 to 127. Keys light when the program sends
 // their note back, so a pad controller's lights work with no more setup.
 import { state, pushMap, setStatus, render as rerender, go } from '../app.js';
-import { inputTiles, keysOf, btnOfKey, keyMidiOf, withKeyMidi, knobMidiOf, withKnobMidi, knobNotesOf, withKnobNotes, withNotesInOrder, parseMidi, formatMidi,
+import { midiTiles, freeCc, keysOf, btnOfKey, keyMidiOf, withKeyMidi, knobMidiOf, withKnobMidi, knobNotesOf, withKnobNotes, withNotesInOrder, parseMidi, formatMidi,
          colourOf, withColour, ensureOwnButton, tileTitle, MIDI_FIRST_NOTE } from '../model.js';
 import { KINDS, midiText, noteName } from '../../src/midi.js';
+import { sliderMidiOf, withSliderMidi } from '../../src/slider.js';
+import { tickSliders, sliderNow, sliderSettings, pushSlider, leaveSliders, sliderClick, sliderChange } from '../sliderui.js';
 import { board, swatches, picked, esc } from '../ui.js';
 
 export const live = true;
@@ -17,9 +19,11 @@ let heard = null;           // the last message the program sent, in words, for 
 let unhook = null;
 
 export function enter() { unhook = state.client?.on('midi', onMidi); }
-export function leave() { unhook?.(); unhook = null; stopLearning(); }
+export function leave() { unhook?.(); unhook = null; stopLearning(); leaveSliders(); }
 
 export function onPress(k) { state.sel = k; rerender(); }
+
+export const tick = tickSliders;
 
 const short = (s) => {
   const a = parseMidi(s);
@@ -50,6 +54,10 @@ function onMidi(e) {
   if (t.knob != null) {
     if (type !== 0xB0) { setStatus('A knob sends a controller: move a control in the program, not a pad', 'fault'); return rerender(); }
     return pushMap(m => withKnobMidi(m, t.addr, t.knob, msg), `Turning knob ${t.knob + 1} sends ${midiText(msg)}`);
+  }
+  if (t.slider != null) {
+    if (type !== 0xB0) { setStatus('A slider sends a controller: move a control in the program, not a pad', 'fault'); return rerender(); }
+    return pushSlider(t.addr, m => withSliderMidi(m, t.addr, msg), `The slider sends ${midiText(msg)}`);
   }
   pushMap(m => withKeyMidi(m, t.addr, t.key, msg), `Key ${t.key + 1} sends ${midiText(msg)}`);
 }
@@ -117,12 +125,33 @@ function knobPanel(t, i) {
     ${(t.keys ?? 0) > i ? `<button class="button" data-key="${t.addr},${i}">What pressing it sends: ${esc(midiText(keyMidiOf(state.map, t.addr, i)))}</button>` : ''}`;
 }
 
+function sliderPanel(t) {
+  const act = sliderMidiOf(state.map, t.addr), a = parseMidi(act) ?? { kind: 'none' };
+  const isLearning = learning && learning.slider === 0 && learning.addr === t.addr;
+  return `
+    <span class="eyebrow">Editing</span>
+    <h2>Slider <small class="muted">${esc(tileTitle(state.map, t.addr))}</small></h2>
+    <p class="big-answer">${act ? esc(midiText(act)) : 'Sends nothing'}</p>
+    <div class="seg small-seg" role="radiogroup" aria-label="What moving it sends">
+      ${[['on', 'A controller'], ['off', 'Nothing']].map(([v, l]) =>
+        `<button role="radio" aria-checked="${!!act === (v === 'on')}" class="${!!act === (v === 'on') ? 'on' : ''}" data-scc="${v}">${l}</button>`).join('')}
+    </div>
+    ${act ? `<div class="row">
+      <label class="field narrowf">Controller <input type="number" id="snum" min="0" max="127" value="${a.num}"></label>
+      ${chSelect(a.ch, 'id="sch"')}</div>
+      <p class="muted small">Sends its position, 0 to 127, as you move it. Volume is 7, but most programs let you pick any number and Learn it.
+        It sends nothing until it is moved, so connecting the board never makes a level jump.</p>` : ''}
+    <p>Now at ${sliderNow(t, 'midi')}</p>
+    <button class="${isLearning ? 'primary' : ''}" data-learn="slider">${isLearning ? 'Waiting: move a control in your program… (stop)' : 'Learn from your music program'}</button>
+    ${sliderSettings(t)}`;
+}
+
 export function render(root) {
   state.setup = 'midi';
-  const tiles = inputTiles(state.tiles);
+  const tiles = midiTiles(state.tiles);
   if (!state.sel && tiles.length) {
     const t = tiles.find(x => x.keys && !x.enc) ?? tiles[0];
-    state.sel = t.enc ? { addr: t.addr, knob: 0 } : { addr: t.addr, key: 0 };
+    state.sel = t.enc ? { addr: t.addr, knob: 0 } : t.axes === 1 ? { addr: t.addr, slider: 0 } : { addr: t.addr, key: 0 };
   }
   const t = tiles.find(x => x.addr === state.sel?.addr);
   const keys = keysOf(state.tiles).length;
@@ -142,20 +171,23 @@ export function render(root) {
           label: (a, k) => short(keyMidiOf(state.map, a, k)),
           led: (a, k) => colourOf(state.map, btnOfKey(state.map, a, k)),
           knobLabel: (a, i) => short(knobMidiOf(state.map, a, i)) || 'Knob',
+          sliderLabel: (a) => short(sliderMidiOf(state.map, a)) || 'Slider',
           sel: state.sel })}
         <p class="muted small">${heard ? `Last from your program: ${esc(heard)}.` : 'Nothing from your program yet. When it sends notes to the Button Board, the keys with those notes light.'}</p>
       </section>
       <aside class="card panel">
         <button class="primary big" id="next">Looks good, save it</button>
-        ${!t ? '<p class="muted">Select a key.</p>' : state.sel.knob != null ? knobPanel(t, state.sel.knob) : keyPanel(t, state.sel.key)}
+        ${!t ? '<p class="muted">Select a key.</p>' : state.sel.slider != null ? sliderPanel(t) : state.sel.knob != null ? knobPanel(t, state.sel.knob) : keyPanel(t, state.sel.key)}
       </aside>
     </div>
     <div class="foot">
       <a href="#choose">Back to setups</a>
     </div>`;
 
+  tick(root);
   root.onclick = async (e) => {
-    const el = e.target.closest('[data-key],[data-knob],[data-kind],[data-step],[data-learn],[data-kcc],[data-rgb],#lay,#next');
+    if (sliderClick(e.target)) return;
+    const el = e.target.closest('[data-key],[data-knob],[data-slider],[data-scc],[data-kind],[data-step],[data-learn],[data-kcc],[data-rgb],#lay,#next');
     if (!el || el.disabled) return;
     const s = state.sel;
     if (el.id === 'next') return go('save');
@@ -168,7 +200,13 @@ export function render(root) {
     if (p) { state.sel = p; stopLearning(); return rerender(); }
     if (el.dataset.learn) {
       if (learning) { stopLearning(); return rerender(); }
-      return startLearning(el.dataset.learn === 'knob' ? { addr: s.addr, knob: s.knob } : { addr: s.addr, key: s.key });
+      return startLearning(el.dataset.learn === 'knob' ? { addr: s.addr, knob: s.knob } : el.dataset.learn === 'slider' ? { addr: s.addr, slider: 0 } : { addr: s.addr, key: s.key });
+    }
+    if (el.dataset.scc && s?.slider != null) {
+      if (el.dataset.scc === 'off') return pushMap(m => withSliderMidi(m, s.addr, ''), 'The slider sends nothing');
+      if (sliderMidiOf(state.map, s.addr)) return;
+      const cc = `cc:${freeCc(state.map)}`;
+      return pushSlider(s.addr, m => withSliderMidi(m, s.addr, cc), `The slider sends ${midiText(cc)}`);
     }
     if (el.dataset.kcc && s?.knob != null) {
       if (el.dataset.kcc === 'off') return pushMap(m => withKnobNotes(m, s.addr, s.knob, '', ''), `Turning knob ${s.knob + 1} sends nothing`);
@@ -177,8 +215,7 @@ export function render(root) {
         return pushMap(m => withKnobNotes(m, s.addr, s.knob, 'note:60', 'note:59'), `Turning knob ${s.knob + 1} plays notes 60 and 59`);
       }
       if (knobMidiOf(state.map, s.addr, s.knob)) return;
-      let cc = 21;
-      while ((state.map.enc ?? []).some(x => x.midi === `cc:${cc}`) && cc < 127) cc++;
+      const cc = freeCc(state.map);
       return pushMap(m => withKnobMidi(withKnobNotes(m, s.addr, s.knob, '', ''), s.addr, s.knob, `cc:${cc}`), `Turning knob ${s.knob + 1} sends CC ${cc}`);
     }
     if (s?.key == null) return;
@@ -198,6 +235,7 @@ export function render(root) {
   };
 
   root.onchange = (e) => {
+    if (sliderChange(e.target)) return;
     const el = e.target, s = state.sel;
     const n = (v) => Math.max(0, Math.min(127, Math.round(+v) || 0));
     if ((el.id === 'num' || el.id === 'ch') && s?.key != null) {
@@ -210,6 +248,10 @@ export function render(root) {
       const cw = formatMidi({ kind: 'note', num: n(root.querySelector('#kcw').value), ch });
       const ccw = formatMidi({ kind: 'note', num: n(root.querySelector('#kccw').value), ch });
       return pushMap(m => withKnobNotes(m, s.addr, s.knob, cw, ccw), `Turning knob ${s.knob + 1} plays ${midiText(cw)} and ${midiText(ccw)}`);
+    }
+    if ((el.id === 'snum' || el.id === 'sch') && s?.slider != null) {
+      const v = formatMidi({ kind: 'cc', num: n(root.querySelector('#snum').value), ch: +root.querySelector('#sch').value });
+      return pushSlider(s.addr, m => withSliderMidi(m, s.addr, v), `The slider sends ${midiText(v)}`);
     }
     if ((el.id === 'knum' || el.id === 'kch') && s?.knob != null) {
       const v = formatMidi({ kind: 'cc', num: n(root.querySelector('#knum').value), ch: +root.querySelector('#kch').value });

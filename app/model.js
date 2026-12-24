@@ -11,6 +11,7 @@ import { defaultDebounce, hasDebounce } from '../src/tilegeom.js';
 import { withAction, actionOf } from '../src/desk.js';
 import { simLayout, simKeyButton, simEncButton, withToggle, isToggle, hatDirOf, withHatDir, HAT_DIRS, SIM_AXES } from '../src/sim.js';
 import { midiOf, withMidi, parseMidi, formatMidi } from '../src/midi.js';
+import { faderTiles, sliderAt, sliderMidiOf, withSliderMidi, withSliderAxis, withSliderTrigger } from '../src/slider.js';
 import { stickAt, axisOwner, withStickAxes, stickCount, ownerName } from '../src/stick.js';
 
 export const BTN_MAX = 32;        // frc's logical buttons, §8.5; desk actions hang off the same numbers (§8.9)
@@ -45,6 +46,9 @@ export function inputTiles(tiles) {
     .sort((a, b) => a.addr - b.addr)
     .map(t => ({ ...t, geom: geom(t) }));
 }
+
+/** inputTiles and the sliders: what a MIDI controller or a robot panel draws. */
+export const midiTiles = (tiles) => [...inputTiles(tiles), ...faderTiles(tiles).map(t => ({ ...t, geom: geom(t) }))].sort((a, b) => a.addr - b.addr);
 
 /** Every key on the board as {addr, key}, in chain order. */
 export const keysOf = (tiles) => inputTiles(tiles).flatMap(t => Array.from({ length: t.keys ?? 0 }, (_, key) => ({ addr: t.addr, key })));
@@ -401,11 +405,15 @@ export function knobUse(map, addr, idx, setup) {
 /** Who else holds axis `a` (an encoder or a stick), in words, or ''. */
 export function axisTakenBy(map, a, addr, idx) {
   const o = axisOwner(map, a);
-  if (!o || (o.kind === 'enc' && o.addr === addr && o.idx === idx)) return '';
+  if (!o || (o.kind !== 'stick' && o.addr === addr && o.idx === idx)) return '';
   return ownerName(o);
 }
-/** Who else counts on trigger `tr`, or null. */
-export const triggerTakenBy = (map, tr, addr, idx) => (map?.enc ?? []).find(x => x.trigger === tr && !(x.addr === addr && x.idx === idx)) ?? null;
+/** Who else is on trigger `tr` (§15.8, §19.4, §18.6), in words, or ''. */
+export function triggerTakenBy(map, tr, addr, idx) {
+  const other = (list) => (list ?? []).find(x => x.trigger === tr && !(x.addr === addr && (x.idx ?? 0) === idx));
+  const e = other(map?.enc), s = other(map?.slider), v = (map?.count?.vars ?? []).find(x => x.trigger === tr);
+  return e ? `${tileTitle(map, e.addr)}'s knob` : s ? `${tileTitle(map, s.addr)}'s slider` : v ? `the counter ${v.name}` : '';
+}
 
 /** The knob on frc axis `a` (0: off the axes). Refused (map unchanged) when something else holds it. */
 export const withKnobAxis = (map, addr, idx, a) =>
@@ -422,6 +430,21 @@ export const withKnobButtons = (map, addr, idx, cw, ccw) =>
 /** Invert or scale (§15.4's counts per click), on a knob that has an axis. */
 export const withKnobField = (map, addr, idx, field, value) =>
   editKnob(map, addr, idx, e => { if (value == null) delete e[field]; else e[field] = value; });
+
+/** The slider on axis `a` (0: off the axes), or on a trigger (null: neither). Refused (map unchanged) when something else has it. */
+export const withFaderAxis = (map, addr, a) => (a && axisTakenBy(map, a, addr, 0) ? map : withSliderAxis(map, addr, a));
+export const withFaderTrigger = (map, addr, tr) => (tr && triggerTakenBy(map, tr, addr, 0) ? map : withSliderTrigger(map, addr, tr));
+
+/** A sim rig's start: each slider with no axis takes a free one, the ones games call Slider and Dial first, X and Y last. */
+export function simStart(map, tiles) {
+  let m = map;
+  for (const t of faderTiles(tiles)) {
+    if (sliderAt(m, t.addr)?.axis) continue;
+    const a = [7, 8, 3, 6, 5, 4, 2, 1].find(x => !axisOwner(m, x));
+    if (a) m = withFaderAxis(m, t.addr, a);
+  }
+  return m;
+}
 
 export const SCALE_DEFAULT = 256;
 // counts per click, in words: how many clicks take the axis from the middle to the end
@@ -611,15 +634,20 @@ export function withNotesInOrder(map, tiles, first = MIDI_FIRST_NOTE, ch = 1) {
   return m;
 }
 
-/** A MIDI controller's start: when no key sends anything, notes from 36 up; each knob with no CC one from 21 up. */
+/** The first controller from 21 up that no knob or slider sends on channel 1, or 0 when there is none. */
+export function freeCc(map) {
+  let cc = MIDI_FIRST_KNOB_CC;
+  while ([...(map?.enc ?? []), ...(map?.slider ?? [])].some(e => e.midi === `cc:${cc}`)) cc++;
+  return cc <= 127 ? cc : 0;
+}
+
+/** A MIDI controller's start: when no key sends anything, notes from 36 up; each knob and slider with no CC one from 21 up. */
 export function midiStart(map, tiles) {
   let m = structuredClone(map ?? { v: 1, bind: [] });
   if (!keysOf(tiles).some(({ addr, key }) => keyMidiOf(m, addr, key))) m = withNotesInOrder(m, tiles);
-  let cc = MIDI_FIRST_KNOB_CC;
-  for (const t of inputTiles(tiles)) for (let i = 0; i < (t.enc ?? 0); i++) {
-    while ((m.enc ?? []).some(e => e.midi === `cc:${cc}`)) cc++;
-    if (!knobMidiOf(m, t.addr, i) && cc <= 127) m = withKnobMidi(m, t.addr, i, `cc:${cc++}`);
-  }
+  for (const t of inputTiles(tiles)) for (let i = 0; i < (t.enc ?? 0); i++)
+    if (!knobMidiOf(m, t.addr, i) && freeCc(m)) m = withKnobMidi(m, t.addr, i, `cc:${freeCc(m)}`);
+  for (const t of faderTiles(tiles)) if (!sliderMidiOf(m, t.addr) && freeCc(m)) m = withSliderMidi(m, t.addr, `cc:${freeCc(m)}`);
   return m;
 }
 

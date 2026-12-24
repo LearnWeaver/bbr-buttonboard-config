@@ -2,8 +2,9 @@
 export class SerialTransport {
   static supported() { return 'serial' in navigator; }
 
-  constructor() { this.port = null; this.lineCb = () => {}; this.closed = false; }
+  constructor() { this.port = null; this.lineCb = () => {}; this.closeCb = () => {}; this.closed = false; }
   onLine(cb) { this.lineCb = cb; }
+  onClose(cb) { this.closeCb = cb; }
 
   async open() {
     // Filter by our VID once one is assigned (PROTOCOL.md §8.4); until then, any port.
@@ -33,6 +34,7 @@ export class SerialTransport {
       if (!this.closed) console.warn('serial read error', e);
     } finally {
       reader.releaseLock();
+      this.closeCb();
     }
   }
 

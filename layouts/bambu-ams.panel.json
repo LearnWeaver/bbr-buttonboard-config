@@ -1,0 +1,26 @@
+{ "v": 1,
+  "name": "bambu-ams",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_bambu.py's third panel: up to four AMS trays (or the external spool when no AMS is fitted), each with its filament colour swatch, slot number and material, remaining spool bar and percentage, with the active tray highlighted, and AMS dryness and temperature along the foot.",
+  "elements": [
+    { "id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": { "map": "ams.bar", "active": "#1F4FA8", "warn": "#9A6700", "stale": "#7A5A00", "error": "#8E1519", "else": "#30363D" } },
+    { "id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "ams.title", "colour": "white",
+      "paper": { "map": "ams.bar", "active": "#1F4FA8", "warn": "#9A6700", "stale": "#7A5A00", "error": "#8E1519", "else": "#30363D" } },
+    { "id": "trays", "type": "list", "at": [0, 20], "rows": 4, "pitch": 22, "bind": "ams.trays",
+      "highlight": { "bind": "ams.active", "colour": "#1A2B45" },
+      "row": [
+        { "id": "frame", "type": "rect", "at": [2, 3], "size": [14, 16], "colour": { "map": "active", "true": "white", "else": "#484F58" } },
+        { "id": "swatch", "type": "fill", "at": [4, 5], "size": [10, 12],
+          "colour": { "map": "swatch", "white": "#F0F0F0", "black": "#181818", "grey": "#808080", "silver": "#B8C0C8", "red": "#E02020", "orange": "#FF7800", "yellow": "#FFD000", "lime": "#80E020", "green": "#00B840", "teal": "#00B890", "cyan": "#00C8FF", "blue": "#2068FF", "purple": "#9040FF", "pink": "#FF50A0", "brown": "#8B5A2B", "gold": "#D4AF37", "empty": "#101010", "else": "#9A9A9A" } },
+        { "id": "mat", "type": "text", "at": [19, 3], "max": 6, "bind": "label", "colour": { "map": "empty", "true": "#505050", "else": "white" } },
+        { "id": "rem", "type": "bar", "at": [93, 7], "size": [25, 8], "bind": "remain", "max": 100, "off": "#21262D",
+          "colour": { "thresholds": [[0, "#F85149"], [15, "#D29922"], [35, "#2EA043"]] } },
+        { "id": "pct", "type": "text", "at": [158, 3], "align": "right", "max": 3, "bind": "pct",
+          "colour": { "map": "pct_k", "active": "#58A6FF", "low": "#F85149", "warn": "#D29922", "ok": "#C8C8C8", "else": "#505050" } }
+      ] },
+    { "id": "foot_l", "type": "text", "at": [2, 111], "max": 7, "bind": "ams.foot_l",
+      "colour": { "map": "ams.hum_k", "ok": "#3FB950", "warn": "#D29922", "bad": "#F85149", "else": "#6E7681" } },
+    { "id": "foot_r", "type": "text", "at": [158, 111], "align": "right", "max": 5, "bind": "ams.foot_r", "colour": "#8B949E" }
+  ] }

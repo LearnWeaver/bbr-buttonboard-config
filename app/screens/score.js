@@ -149,7 +149,7 @@ function assigner() {
       <section class="card stage">${board(tiles, { label: jobAt, sel: assigned[assigned.length - 1] ?? null })}</section>
       <aside class="card panel">
         <ol class="jobs">${g.jobs.map((j, i) => `<li class="${i === assigned.length ? 'now' : ''}">
-          <strong>${esc(j)}</strong> <span class="muted">${assigned[i] ? keyName(assigned[i].addr, assigned[i].key) : i === assigned.length ? 'press it now' : ''}</span></li>`).join('')}</ol>
+          <strong>${esc(j)}</strong> <span class="muted">${assigned[i] ? esc(keyName(assigned[i].addr, assigned[i].key)) : i === assigned.length ? 'press it now' : ''}</span></li>`).join('')}</ol>
         <div class="row">
           ${assigned.length ? '<button id="undo-assign">Back one</button>' : ''}
           ${game === 'simple' && assigned.length === 1 ? '<button id="skip-undo">No undo key</button>' : ''}
@@ -191,7 +191,7 @@ function jobCard(j) {
   return `
     <div class="card job">
       <div class="row-between">
-        <span class="keychip">${keyName(j.addr, j.key)}</span>
+        <span class="keychip">${esc(keyName(j.addr, j.key))}</span>
         <span class="row">
           <button data-move="${key}" class="${isMoving ? 'primary' : ''}">${isMoving ? 'Press the new key…' : 'Use a different key'}</button>
           ${del(`data-jdel="${key}"`, `the job on ${keyName(j.addr, j.key)}`)}

@@ -7,7 +7,9 @@ import { board, swatches, effects, pressChips, picked, esc } from '../ui.js';
 
 export const live = true;
 
-let tab = 'media', recording = false;
+let tab = 'media', recording = false, stopRec = null;
+
+export function leave() { stopRec?.(); }
 
 const KNOB_TURNS = [['vol_up,vol_down', 'Volume'], ['scroll_up,scroll_down', 'Scroll'], ['bright_up,bright_down', 'Brightness'], ['next,prev', 'Next / previous track']];
 
@@ -130,6 +132,7 @@ export function render(root) {
 
 // One shortcut from the computer's own keyboard. Esc on its own cancels.
 function startRecording() {
+  stopRec?.();
   recording = true; rerender();
   const onKey = (e) => {
     e.preventDefault();
@@ -140,6 +143,7 @@ function startRecording() {
     const s = state.sel;
     pushMap(m => withKeyAction(m, s.addr, s.key, c), `Key ${s.key + 1} sends ${actionText(c)}`);
   };
-  const stop = () => { recording = false; window.removeEventListener('keydown', onKey, true); };
+  const stop = () => { recording = false; stopRec = null; window.removeEventListener('keydown', onKey, true); };
+  stopRec = stop;
   window.addEventListener('keydown', onKey, true);
 }

@@ -7,6 +7,7 @@
 // has gone, from the same 250 ms `tiles` poll everything else uses.
 import { state, pushMap, setStatus, render as rerender, go, refreshMap } from '../app.js';
 import { sticksOf, numberUnbound, stickStart, tileTitle } from '../model.js';
+import { esc } from '../ui.js';
 import { stickAt, stickOutput, withStickField, defaultDeadzone, calStart, calFeed, calProgress, calReady,
          STICK_AXIS_FULL, STICK_DEADZONE_MAX } from '../../src/stick.js';
 
@@ -40,12 +41,15 @@ export function tick(root) {
     if (cal && cal.addr === addr && cal.idx === idx) {
       calFeed(cal.c, raw);
       const p = calProgress(cal.c);
-      for (const [name, a, side] of [['left', 0, 'low'], ['right', 0, 'high'], ['down', 1, 'low'], ['up', 1, 'high']]) {
-        const bar = root.querySelector(`[data-cal="${name}"]`);
-        if (bar) bar.style.width = `${p[a][side] * 100}%`;
+      const card = root.querySelector(`[data-stick="${addr},${idx}"]`);
+      if (card) {
+        for (const [name, a, side] of [['left', 0, 'low'], ['right', 0, 'high'], ['down', 1, 'low'], ['up', 1, 'high']]) {
+          const bar = card.querySelector(`[data-cal="${name}"]`);
+          if (bar) bar.style.width = `${p[a][side] * 100}%`;
+        }
+        const ready = card.querySelector('[data-cal-ready]');
+        if (ready) ready.textContent = calReady(cal.c) ? 'Far enough every way. Press Done.' : 'Keep going: push right to the edge.';
       }
-      const ready = root.querySelector('#cal-ready');
-      if (ready) ready.textContent = calReady(cal.c) ? 'Far enough every way. Press Done.' : 'Keep going: push right to the edge.';
     }
   }
 }
@@ -55,7 +59,7 @@ function stickCard(addr, idx, first) {
   const dz = s.deadzone ?? defaultDeadzone(usb());
   const running = cal && cal.addr === addr && cal.idx === idx;
   return `
-    <div class="split">
+    <div class="split" data-stick="${addr},${idx}">
       <section class="card stage">
         <div class="stickview">
           <span class="dz" style="width:${dz}%;height:${dz}%"></span>
@@ -67,25 +71,25 @@ function stickCard(addr, idx, first) {
       </section>
       <aside class="card panel">
         ${first ? '<button class="primary big" id="next">Looks good, save it</button>' : ''}
-        <h2>${tileTitle(state.map, addr)}${idx ? ` · stick ${idx + 1}` : ''}</h2>
+        <h2>${esc(tileTitle(state.map, addr))}${idx ? ` · stick ${idx + 1}` : ''}</h2>
         <div>
           <span class="label">Calibrate</span>
           ${running ? `
             <p class="small"><strong>Roll the stick slowly round its whole edge</strong>, two or three times.</p>
             ${['left', 'right', 'up', 'down'].map(n => `<div class="calrow"><span>${n[0].toUpperCase() + n.slice(1)}</span><span class="bar"><i data-cal="${n}" style="width:0%"></i></span></div>`).join('')}
-            <p class="muted small" id="cal-ready">Keep going: push right to the edge.</p>
-            <div class="row"><button class="primary" id="cal-done">Done</button><button id="cal-cancel">Cancel</button></div>`
+            <p class="muted small" data-cal-ready>Keep going: push right to the edge.</p>
+            <div class="row"><button class="primary" data-act="cal-done">Done</button><button data-act="cal-cancel">Cancel</button></div>`
           : `<p class="muted small">${s.cal ? 'Calibrated. Do it again if the dot does not reach the edge or drifts at rest.' : 'Not calibrated yet: the full range is assumed until it is.'}</p>
             <p class="small">Let go of the stick, then press Start: where it rests is taken as the middle.</p>
-            <button id="cal-start" class="primary">${s.cal ? 'Calibrate again' : 'Start calibrating'}</button>`}
+            <button data-act="cal-start" class="primary">${s.cal ? 'Calibrate again' : 'Start calibrating'}</button>`}
         </div>
         <label class="field">Dead zone · ${dz} %${s.deadzone == null ? ' (the usual)' : ''}
-          <input type="range" id="dz" min="0" max="${STICK_DEADZONE_MAX}" value="${dz}" style="accent-color:#C25E0C"></label>
+          <input type="range" data-dz min="0" max="${STICK_DEADZONE_MAX}" value="${dz}" style="accent-color:#C25E0C"></label>
         <p class="muted small">Small wobbles near the middle count as zero. Raise it if the robot creeps when nobody touches the stick.
-          ${s.deadzone != null ? '<button class="link" id="dz-reset">Back to the usual</button>' : ''}</p>
+          ${s.deadzone != null ? '<button class="link" data-act="dz-reset">Back to the usual</button>' : ''}</p>
         <div class="row">
-          <button class="switch" role="switch" aria-checked="${!!s.invertX}" id="inv-x"><i></i>Flip left and right</button>
-          <button class="switch" role="switch" aria-checked="${!!s.invertY}" id="inv-y"><i></i>Flip up and down</button>
+          <button class="switch" role="switch" aria-checked="${!!s.invertX}" data-act="inv-x"><i></i>Flip left and right</button>
+          <button class="switch" role="switch" aria-checked="${!!s.invertY}" data-act="inv-y"><i></i>Flip up and down</button>
         </div>
         <p class="muted small">${usb() === 'frc' ? 'At the Driver Station, pushing forward reads as negative Y. Flip up and down if your drive code expects positive.'
           : 'Push forward and check the blue dot goes up. If it goes down, flip up and down.'}</p>
@@ -119,9 +123,14 @@ export function render(root) {
     </div>`;
   tick(root);
 
-  const first = sticks[0];
+  const stickOf = (el) => {
+    const card = el.closest('[data-stick]');
+    if (!card) return null;
+    const [addr, idx] = card.dataset.stick.split(',').map(Number);
+    return { addr, idx, card };
+  };
   root.onclick = async (e) => {
-    const el = e.target.closest('[data-use],#next,#cal-start,#cal-done,#cal-cancel,#dz-reset,#inv-x,#inv-y');
+    const el = e.target.closest('[data-use],#next,[data-act]');
     if (!el) return;
     if (el.id === 'next') { await leave(); return go('save'); }
     if (el.dataset.use) {
@@ -130,8 +139,11 @@ export function render(root) {
       if (state.setup === 'stick-frc') return pushMap(m => numberUnbound(m, state.tiles));
       return rerender();
     }
-    const { addr, idx } = first;
-    if (el.id === 'cal-start') {
+    const target = stickOf(el);
+    if (!target) return;
+    const { addr, idx } = target;
+    const act = el.dataset.act;
+    if (act === 'cal-start') {
       try {
         await state.client.stickCal(addr, idx);
         cal = { addr, idx, c: calStart(rawOf(addr, idx)) };
@@ -139,8 +151,8 @@ export function render(root) {
       } catch (err) { setStatus(`Could not start: ${err.message}`, 'fault'); }
       return rerender();
     }
-    if (el.id === 'cal-cancel') { await leave(); setStatus('Calibration cancelled'); return rerender(); }
-    if (el.id === 'cal-done') {
+    if (act === 'cal-cancel') { await leave(); setStatus('Calibration cancelled'); return rerender(); }
+    if (act === 'cal-done') {
       cal = null;                       // the board ends it whatever it answers
       try { await state.client.stickCalDone(); await refreshMap(); setStatus('Calibrated'); }
       catch (err) {
@@ -148,19 +160,21 @@ export function render(root) {
       }
       return rerender();
     }
-    if (el.id === 'dz-reset') return pushMap(m => withStickField(m, addr, idx, 'deadzone', null), 'Dead zone back to the usual');
-    if (el.id === 'inv-x' || el.id === 'inv-y') {
-      const f = el.id === 'inv-x' ? 'invertX' : 'invertY';
+    if (act === 'dz-reset') return pushMap(m => withStickField(m, addr, idx, 'deadzone', null), 'Dead zone back to the usual');
+    if (act === 'inv-x' || act === 'inv-y') {
+      const f = act === 'inv-x' ? 'invertX' : 'invertY';
       return pushMap(m => withStickField(m, addr, idx, f, !stickAt(m, addr, idx)?.[f]));
     }
   };
   root.onchange = (e) => {
-    if (e.target.id !== 'dz' || !first) return;
-    pushMap(m => withStickField(m, first.addr, first.idx, 'deadzone', +e.target.value), `Dead zone ${e.target.value} %`);
+    if (!e.target.hasAttribute('data-dz')) return;
+    const target = stickOf(e.target);
+    if (!target) return;
+    pushMap(m => withStickField(m, target.addr, target.idx, 'deadzone', +e.target.value), `Dead zone ${e.target.value} %`);
   };
   root.oninput = (e) => {
-    if (e.target.id !== 'dz') return;
-    const ring = root.querySelector('.dz');
+    if (!e.target.hasAttribute('data-dz')) return;
+    const ring = e.target.closest('[data-stick]')?.querySelector('.dz');
     if (ring) { ring.style.width = `${e.target.value}%`; ring.style.height = `${e.target.value}%`; }
   };
 }

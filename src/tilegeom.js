@@ -37,6 +37,8 @@ const TYPES = {
   slider1:    { cols: 1, shape: 'square', name: 'Slider' },
   // §14.13 (draft): a bought ESP32-S3 board, not a grid tile; nine touch zones are its keys.
   disp4:      { cols: 1, shape: 'square', name: 'Touch display (4")' },
+  // §20 (draft): DMX512 lighting controller tile, no keys.
+  dmx1:       { cols: 1, shape: 'square', name: 'DMX512 lighting' },
 };
 
 const CAP_DISP_COLOR = 1 << 6;      // shared/protocol.h; §9.5 gives it no field

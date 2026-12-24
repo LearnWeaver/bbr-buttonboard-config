@@ -73,6 +73,16 @@ export function mainFirmware(hello, manifest) {
   return { img: m, newer: semverCmp(m.fw, hello.fw) > 0 };
 }
 
+/**
+ * The release for a tile that updates over its own USB socket, not the bus
+ * (dmx1, an RP2040): {img, newer}, or null when the site has none for it.
+ */
+export function usbFirmware(tile, manifest, proto = 1) {
+  const m = Object.hasOwn(manifest?.uf2 ?? {}, tile.type) ? manifest.uf2[tile.type] : null;
+  if (!m || m.proto !== proto || !tile.fw) return null;
+  return { img: m, newer: semverCmp(m.fw, tile.fw) > 0 };
+}
+
 /** Tiles an "update everything" pass would flash, in chain order: a stuck one too, unless its LED count must be asked. */
 export const tilesToUpdate = (tiles, manifest, proto, ledsOf = () => null) =>
   [...(tiles ?? [])].sort((a, b) => a.addr - b.addr)

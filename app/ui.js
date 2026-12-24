@@ -54,7 +54,7 @@ export const pressChips = (press) => `<div class="chips">
  * For many keys at once: `picked(addr, key)` marks a key chosen, `mark(addr,
  * key)` adds a class of the screen's, and `extra(tile)` goes beside the title.
  */
-export function board(tiles, { label, led = () => '', sel = null, knobLabel = () => '', title = (addr) => tileTitle(state.map, addr),
+export function board(tiles, { label, led = () => '', sel = null, knobLabel = () => '', sliderLabel = () => '', title = (addr) => tileTitle(state.map, addr),
                                picked: isPicked = () => false, extra = () => '', mark = () => '' }) {
   if (!tiles.length) return '<p class="muted">No tiles with keys are plugged in. Plug one into the chain and it shows up here.</p>';
   return `<div class="board">${tiles.map(t => `
@@ -63,6 +63,8 @@ export function board(tiles, { label, led = () => '', sel = null, knobLabel = ()
       ${(t.enc ?? 0) ? `<div class="knobs">${Array.from({ length: t.enc }, (_, i) => `
         <button class="knob ${sel && sel.addr === t.addr && sel.knob === i ? 'sel' : ''}" data-knob="${t.addr},${i}"
           aria-label="Knob ${i + 1} on tile ${t.addr}">${esc(knobLabel(t.addr, i))}</button>`).join('')}</div>` : ''}
+      ${t.axes === 1 ? `<button class="fader ${sel && sel.addr === t.addr && sel.slider === 0 ? 'sel' : ''}" data-slider="${t.addr},0" aria-label="Slider on tile ${t.addr}">
+        <span class="track" data-fader="${t.addr}"><i></i></span><span class="key-label">${esc(sliderLabel(t.addr))}</span></button>` : ''}
       ${(t.keys ?? 0) && !(t.enc ?? 0) ? `<div class="keys ${t.geom.shape}" style="grid-template-columns:repeat(${t.geom.cols},minmax(0,1fr))">
         ${Array.from({ length: t.keys }, (_, k) => {
           const cell = t.geom.cells?.[k];
@@ -78,10 +80,11 @@ export function board(tiles, { label, led = () => '', sel = null, knobLabel = ()
     </div>`).join('')}</div>`;
 }
 
-/** The key or knob a click landed on, as a selection, or null. */
+/** The key, knob or slider a click landed on, as a selection, or null. */
 export function picked(el) {
   if (el.dataset.key) { const [addr, key] = el.dataset.key.split(',').map(Number); return { addr, key }; }
   if (el.dataset.knob) { const [addr, knob] = el.dataset.knob.split(',').map(Number); return { addr, knob }; }
+  if (el.dataset.slider) { const [addr, slider] = el.dataset.slider.split(',').map(Number); return { addr, slider }; }
   return null;
 }
 

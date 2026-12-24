@@ -41,11 +41,14 @@ export function axisOwner(map, axis) {
     if (s.x === axis) return { kind: 'stick', addr: s.addr, idx: s.idx ?? 0, which: 'x' };
     if (s.y === axis) return { kind: 'stick', addr: s.addr, idx: s.idx ?? 0, which: 'y' };
   }
+  const sl = (map?.slider ?? []).find(x => x.axis === axis);        // §19.4
+  if (sl) return { kind: 'slider', addr: sl.addr, idx: sl.idx ?? 0 };
   return null;
 }
 
 export const ownerName = (o) => o.kind === 'enc'
   ? `tile ${o.addr} ENC${o.idx + 1}`
+  : o.kind === 'slider' ? `tile ${o.addr} slider`
   : `tile ${o.addr} stick${o.idx ? ` ${o.idx + 1}` : ''} ${o.which.toUpperCase()}`;
 
 const isOwner = (o, kind, addr, idx) => !!o && o.kind === kind && o.addr === addr && o.idx === idx;
@@ -91,7 +94,8 @@ export function withStickAxes(map, addr, idx, x, y) {
     if (o.kind === 'enc') {
       const e = m.enc.find(v => v.addr === o.addr && v.idx === o.idx);
       delete e.axis;
-    } else {
+    } else if (o.kind === 'slider') delete m.slider.find(v => v.addr === o.addr && (v.idx ?? 0) === o.idx).axis;
+    else {
       const s = m.stick.find(v => v.addr === o.addr && (v.idx ?? 0) === o.idx);
       delete s.x; delete s.y;
     }

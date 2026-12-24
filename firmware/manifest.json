@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated": "2026-12-21T23:25:12Z",
+  "generated": "2026-12-24T10:02:50Z",
   "images": [
     {
       "type": "arc4",
@@ -1707,6 +1707,18 @@
       "notes": ""
     },
     {
+      "type": "slider1",
+      "typeId": 25,
+      "mcu": "attiny1626",
+      "fw": "0.6.0",
+      "proto": 1,
+      "file": "tile-slider1-0.6.0.bin",
+      "size": 4484,
+      "crc16": "DA90",
+      "leds": 0,
+      "notes": ""
+    },
+    {
       "type": "stick1",
       "typeId": 19,
       "mcu": "attiny1626",
@@ -1840,11 +1852,21 @@
     }
   ],
   "main": {
-    "fw": "0.5.3",
-    "build": "2f440d2",
-    "file": "bb_main-0.5.3.uf2",
-    "size": 350720,
+    "fw": "0.6.0",
+    "build": "466c58c",
+    "file": "bb_main-0.6.0.uf2",
+    "size": 368640,
     "proto": 1,
     "notes": ""
+  },
+  "uf2": {
+    "dmx1": {
+      "typeId": 26,
+      "fw": "0.6.0",
+      "file": "tile-dmx1-0.6.0.uf2",
+      "size": 90112,
+      "proto": 1,
+      "notes": ""
+    }
   }
 }

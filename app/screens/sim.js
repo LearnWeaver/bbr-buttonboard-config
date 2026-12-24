@@ -4,17 +4,21 @@
 // numbers and lights the one a press sends.
 import { state, pushMap, go, setStatus, refreshTiles, render as rerender } from '../app.js';
 import { simRows, withToggle, withHatDir, HAT_DIRS, hatOf, isHatTile, withTileHat, hatPressed, tileTitle,
-         withKnobAxis, withKnobField, axisTakenBy, SIM_AXIS_NAMES, SIM_AXIS_LIST, SCALES, SCALE_DEFAULT } from '../model.js';
+         withKnobAxis, withKnobField, withFaderAxis, axisTakenBy, SIM_AXIS_NAMES, SIM_AXIS_LIST, SCALES, SCALE_DEFAULT } from '../model.js';
 import { SIM_BUTTONS } from '../../src/sim.js';
+import { faderTiles, sliderAt } from '../../src/slider.js';
+import { tickSliders, sliderNow, sliderSettings, pushSlider, leaveSliders, sliderClick, sliderChange } from '../sliderui.js';
 import { esc } from '../ui.js';
 
 export const live = true;
+export const leave = leaveSliders;
 
 const ARROW = { up: '↑', right: '→', down: '↓', left: '←' };
 const axisName = (a) => `Axis ${a} · ${SIM_AXIS_NAMES[a - 1]}`;
 
 // Patch the lamps, the hat and the knob positions rather than rebuild: a 250 ms re-render would fight clicks.
 export function tick(root) {
+  tickSliders(root);
   const lit = new Set();
   for (const r of simRows(state.map, state.tiles)) {
     const t = state.tiles.find(x => x.addr === r.addr);
@@ -77,6 +81,24 @@ function knobRow(r, k) {
     </div>`;
 }
 
+function sliderRow(t) {
+  const a = sliderAt(state.map, t.addr)?.axis ?? 0;
+  return `
+    <div class="list-row knobrow">
+      <span class="num">${a ? `A${a}` : '–'}</span>
+      <span class="grow"><strong>Moving the slider</strong><br>
+        <span class="muted small">${a ? `Moves ${esc(axisName(a))}, for a throttle, flaps or trim. Now at ${sliderNow(t, 'percent')}.` : 'Does nothing until it has an axis.'}</span>
+        <span class="track lone" data-fader="${t.addr}"><i></i></span></span>
+      <div class="knobaxis">
+        <div class="chips">${SIM_AXIS_LIST.map(x => { const by = axisTakenBy(state.map, x, t.addr, 0);
+          return `<button class="chip ${a === x ? 'blue' : ''}" data-slaxis="${t.addr},${x}" ${by ? 'disabled' : ''} title="${by ? `already ${esc(by)}` : esc(axisName(x))}">${x} · ${SIM_AXIS_NAMES[x - 1]}</button>`; }).join('')}
+          ${a ? `<button class="chip" data-slaxis="${t.addr},0">None</button>` : ''}</div>
+        ${sliderSettings(t)}
+        <p class="muted small">The game sees where the slider is as soon as it starts. Unplugged, it reads as the low end, so a throttle goes to idle.</p>
+      </div>
+    </div>`;
+}
+
 function hatCard() {
   const hat = hatOf(state.map);
   const wasd = state.tiles.filter(isHatTile);
@@ -95,7 +117,7 @@ function hatCard() {
 
 export function render(root) {
   state.setup = 'sim';
-  const rows = simRows(state.map, state.tiles);
+  const rows = simRows(state.map, state.tiles), faders = faderTiles(state.tiles);
   const last = Math.max(0, ...rows.flatMap(r => [...r.keys.map(k => k.btn), ...r.knobs.flatMap(k => [k.cw, k.ccw])]));
   const shown = Math.min(SIM_BUTTONS, Math.max(32, Math.ceil(last / 8) * 8));
   const onHat = new Set(hatOf(state.map).filter(Boolean));
@@ -111,7 +133,8 @@ export function render(root) {
             <span class="muted small">${r.keys.length ? `buttons ${r.keys[0].btn || '–'} to ${r.keys[r.keys.length - 1].btn || '–'}` : ''}</span></div>
           ${r.keys.map(k => keyRow(r, k)).join('')}
           ${r.knobs.map(k => knobRow(r, k)).join('')}`).join('')
-        : '<p class="muted">No tiles with keys are plugged in.</p>'}
+        : faders.length ? '' : '<p class="muted">No tiles with keys are plugged in.</p>'}
+        ${faders.map(t => `<div class="list-head"><strong>${esc(tileTitle(state.map, t.addr))} · Slider</strong></div>${sliderRow(t)}`).join('')}
       </section>
       <aside class="panel stack">
         <button class="primary big" id="next">Looks good, save it</button>
@@ -133,9 +156,14 @@ export function render(root) {
   tick(root);
 
   root.onclick = async (e) => {
-    const el = e.target.closest('[data-toggle],[data-kuse],[data-kaxis],[data-kinv],[data-kzero],[data-wasd],#nohat,#next');
+    if (sliderClick(e.target)) return;
+    const el = e.target.closest('[data-toggle],[data-slaxis],[data-kuse],[data-kaxis],[data-kinv],[data-kzero],[data-wasd],#nohat,#next');
     if (!el || el.disabled) return;
     if (el.id === 'next') return go('save');
+    if (el.dataset.slaxis) {
+      const [a, x] = el.dataset.slaxis.split(',').map(Number);
+      return pushSlider(a, m => withFaderAxis(m, a, x), x ? `The slider is ${axisName(x)}` : 'The slider does nothing');
+    }
     if (el.dataset.toggle) {
       const b = +el.dataset.toggle, on = el.getAttribute('aria-checked') !== 'true';
       return pushMap(m => withToggle(m, b, on), `Button ${b} ${on ? 'is a toggle' : 'is held'}`);
@@ -160,6 +188,7 @@ export function render(root) {
   };
   root.onchange = (e) => {
     const el = e.target;
+    if (sliderChange(el)) return;
     if (el.dataset.hat) {
       const b = +el.dataset.hat, d = el.value || null;
       return pushMap(m => withHatDir(m, b, d), d ? `Button ${b} is hat ${d}` : `Button ${b} is a button again`);

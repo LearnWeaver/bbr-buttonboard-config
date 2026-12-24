@@ -19,9 +19,14 @@ export function withoutTile(map, addr) {
   if (m.led) set(m.led, 'tile', without(m.led.tile, addr));
   // a button's LED action follows the button, which stays
   if (m.rumble) m.rumble = m.rumble.filter(e => !('addr' in e) || e.addr !== addr);
-  for (const k of ['enc', 'stick']) if (m[k]) { m[k] = m[k].filter(e => e.addr !== addr); if (!m[k].length) delete m[k]; }
+  for (const k of ['enc', 'stick', 'slider']) if (m[k]) { m[k] = m[k].filter(e => e.addr !== addr); if (!m[k].length) delete m[k]; }
   if (m.count) {
     for (const k of ['keys', 'views', 'leds']) if (m.count[k]) { m.count[k] = m.count[k].filter(e => e.addr !== addr); if (!m.count[k].length) delete m.count[k]; }
+  }
+  if (m.dmx) {                 // the key's tile or the DMX tile it plays on, and the fader the same
+    if (m.dmx.keys) { m.dmx.keys = m.dmx.keys.filter(e => e.addr !== addr && e.tile !== addr); if (!m.dmx.keys.length) delete m.dmx.keys; }
+    if (m.dmx.level && (m.dmx.level.addr === addr || m.dmx.level.tile === addr)) delete m.dmx.level;
+    if (!Object.keys(m.dmx).length) delete m.dmx;
   }
   return m;
 }
@@ -45,8 +50,9 @@ export function withTilesSwapped(map, a, b) {
   for (const k of ['debounce', 'disp', 'heartbeat', 'sound', 'names']) if (m[k]) m[k] = swapKeys(m[k]);
   if (m.led?.tile) m.led.tile = swapKeys(m.led.tile);
   for (const e of m.rumble ?? []) if ('addr' in e && !('btn' in e)) e.addr = sw(e.addr);
-  for (const k of ['enc', 'stick']) for (const e of m[k] ?? []) e.addr = sw(e.addr);
+  for (const k of ['enc', 'stick', 'slider']) for (const e of m[k] ?? []) e.addr = sw(e.addr);
   for (const k of ['keys', 'views', 'leds']) for (const e of m.count?.[k] ?? []) e.addr = sw(e.addr);
+  for (const e of [...(m.dmx?.keys ?? []), ...(m.dmx?.level ? [m.dmx.level] : [])]) { e.addr = sw(e.addr); if (e.tile) e.tile = sw(e.tile); }
   return m;
 }
 
@@ -60,10 +66,13 @@ export function tileUses(map, addr) {
   if (lights) out.push(`${lights} key light${lights > 1 ? 's' : ''}`);
   const codes = new Set((map?.rumble ?? []).filter(e => e.addr === addr && !('btn' in e)).map(e => e.code));
   if (codes.size) out.push(`its part in ${codes.size} scene${codes.size > 1 ? 's' : ''}`);
-  const knobs = (map?.enc ?? []).filter(e => e.addr === addr).length + (map?.stick ?? []).filter(e => e.addr === addr).length;
-  if (knobs) out.push(`${knobs} knob or stick setting${knobs > 1 ? 's' : ''}`);
+  const knobs = (map?.enc ?? []).filter(e => e.addr === addr).length + (map?.stick ?? []).filter(e => e.addr === addr).length
+    + (map?.slider ?? []).filter(e => e.addr === addr).length;
+  if (knobs) out.push(`${knobs} knob, stick or slider setting${knobs > 1 ? 's' : ''}`);
   const counting = ['keys', 'views', 'leds'].reduce((n, k) => n + (map?.count?.[k] ?? []).filter(e => e.addr === addr).length, 0);
   if (counting) out.push('its part in keeping score');
+  const lights2 = [...(map?.dmx?.keys ?? []), ...(map?.dmx?.level ? [map.dmx.level] : [])].filter(e => e.addr === addr || e.tile === addr).length;
+  if (lights2) out.push(`${lights2} lighting key${lights2 > 1 ? 's' : ''} or slider${lights2 > 1 ? 's' : ''}`);
   if (['debounce', 'disp', 'heartbeat', 'sound'].some(k => map?.[k]?.[addr] !== undefined)) out.push('its own settings');
   return out;
 }

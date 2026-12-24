@@ -2,7 +2,7 @@
 // becomes and whether these tiles suit it, and Continue gives it a start so
 // it works before anyone touches a key.
 import { state, go, pushMap } from '../app.js';
-import { SETUPS, keysOf, inputTiles, mediaStart, midiStart, numberUnbound, stickStart, PAD_BUTTONS, BTN_MAX, setupOfHello, setupWords } from '../model.js';
+import { SETUPS, keysOf, inputTiles, mediaStart, midiStart, numberUnbound, simStart, stickStart, PAD_BUTTONS, BTN_MAX, setupOfHello, setupWords } from '../model.js';
 import { geom } from '../../src/tilegeom.js';
 import { SIM_BUTTONS } from '../../src/sim.js';
 import { esc } from '../ui.js';
@@ -108,6 +108,7 @@ export function render(root) {
     state.setup = setup;
     const start = setup === 'media' ? (m) => mediaStart(m, state.tiles)
                 : setup === 'ftc' || setup === 'frc' ? (m) => numberUnbound(m, state.tiles)
+                : setup === 'sim' ? (m) => simStart(m, state.tiles)
                 : setup === 'stick' ? (m) => stickStart(m, state.tiles)
                 : setup === 'midi' ? (m) => midiStart(m, state.tiles) : null;
     if (start) await pushMap(start);

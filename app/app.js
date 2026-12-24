@@ -27,8 +27,9 @@ import * as check from './screens/check.js';
 import * as panel from './screens/panel.js';
 import * as teach from './screens/teach.js';
 import * as designer from './screens/designer.js';
+import * as lighting from './screens/lighting.js';
 
-const screens = { gate, choose, media, ftc: robot, frc: robot, sim, stick, midi, score, pictures, scenes, save, board: boardScreen, firmware: firmwareScreen, check, panel, teach, designer };
+const screens = { gate, choose, media, ftc: robot, frc: robot, sim, stick, midi, score, pictures, scenes, save, board: boardScreen, firmware: firmwareScreen, check, panel, teach, designer, lighting };
 
 export const isMock = new URL(location.href).searchParams.get('mock') === '1';
 
@@ -149,10 +150,12 @@ function header(name) {
   const make = { media: 'media', ftc: 'ftc', frc: 'frc', sim: 'sim', stick: 'stick', 'stick-frc': 'stick', midi: 'midi' }[state.setup] ?? 'choose';
   const steps0 = [['Choose a setup', 'choose'], ['Make it yours', make], ...(robot ? [['Extras', 'pictures']] : []), ['Save', 'save']];
   // Your board sits outside the steps: none of them is the current one there
-  const at = ['board', 'firmware', 'check'].includes(name) ? -1 : name === 'choose' ? 0 : name === 'save' ? steps0.length - 1 : EXTRAS.includes(name) ? 2 : 1;
+  const at = ['board', 'firmware', 'check', 'lighting'].includes(name) ? -1 : name === 'choose' ? 0 : name === 'save' ? steps0.length - 1 : EXTRAS.includes(name) ? 2 : 1;
   const steps = name === 'gate' || !state.client ? '' : `<nav aria-label="Steps"><ol class="steps">${steps0.map(([label, to], i) =>
     `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"><a href="#${to}" ${i === at ? 'aria-current="step"' : ''}>${i + 1} ${label}</a></li>`).join('')}</ol></nav>`;
   const boardLink = state.client ? `<a class="headlink ${['board', 'firmware', 'check'].includes(name) ? 'on' : ''}" href="#board">Your board</a>` : '';
+  // Lighting goes with any setup, once there is a tile for it
+  const lightLink = state.client && (state.map?.dmx || state.tiles.some(t => t.dmx)) ? `<a class="headlink ${name === 'lighting' ? 'on' : ''}" href="#lighting">Lighting</a>` : '';
   const chip = !state.client ? '' : state.dirty
     ? '<span class="chip warn"><span class="dot"></span>Trying it live · not saved</span>'
     : '<span class="chip ok"><span class="dot"></span>Connected · saved</span>';
@@ -160,6 +163,7 @@ function header(name) {
     <a class="brand" href="#choose" aria-label="Button Board, back to the start"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Button Board</a>
     ${steps}
     ${chip}
+    ${lightLink}
     ${boardLink}`;
 }
 

@@ -187,7 +187,7 @@ export const withoutCounter = (map, name) => withVar(map, name, null);
 export function triggerHolder(map, tr, name) {
   const v = varsOf(map).find(x => x.trigger === tr && x.name !== name);
   if (v) return v.name;
-  return (map?.enc ?? []).some(e => e.trigger === tr) ? 'a knob' : '';
+  return (map?.enc ?? []).some(e => e.trigger === tr) ? 'a knob' : (map?.slider ?? []).some(e => e.trigger === tr) ? 'a slider' : '';
 }
 
 /** The map with key (addr, key) given a job: add 1 to the first counter. Refused when it has one, or at the cap. */

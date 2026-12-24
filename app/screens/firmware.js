@@ -3,7 +3,7 @@
 // module by its own USB drive, since a browser cannot write to RPI-RP2.
 // Every image is checked against the list before it is sent.
 import { state, setStatus, render as rerender, refreshTiles, lastLeds, PANEL } from '../app.js';
-import { tileFirmware, tileVersions, mainFirmware, mainVersions, tilesToUpdate, needsNewerMain } from '../firmware.js';
+import { tileFirmware, tileVersions, mainFirmware, mainVersions, tilesToUpdate, needsNewerMain, usbFirmware } from '../firmware.js';
 import { tileTitle } from '../model.js';
 import { geom } from '../../src/tilegeom.js';
 import { crc16CcittFalse, hex16 } from '../../src/util.js';
@@ -41,6 +41,7 @@ function showProgress() {
 // `pick` is an image from tileVersions; without one, the newest.
 async function flash(addr, pick = null) {
   const tile = state.tiles.find(t => t.addr === addr);
+  if (!tile) return false;
   const f = pick ? { img: pick } : tileFirmware(tile, manifest, state.hello?.proto ?? 1, lastLeds(tile));
   if (!f.img) return false;
   busy = { addr, done: 0, total: 0 };
@@ -61,7 +62,7 @@ async function flash(addr, pick = null) {
     failed = err.message;
   }
   busy = null;
-  await refreshTiles({ rerender: false });
+  try { await refreshTiles({ rerender: false }); } catch { /* port may have dropped mid-transfer */ }
   if (failed) {
     // a transfer that stops partway leaves the tile in its bootloader, not on what it had
     const stuck = state.tiles.find(t => t.addr === addr)?.state === 'boot';
@@ -83,7 +84,23 @@ async function updateAll() {
 
 const lightsWord = (n) => n ? `With ${n} light${n > 1 ? 's' : ''}` : 'No lights';
 
+// A tile with its own USB socket: a file to copy across, not an update over the bus.
+function usbCard(t, u) {
+  return `
+    <div class="list-row fwrow ${u.newer ? 'stale' : ''}">
+      <div class="grow">
+        <strong>${esc(tileTitle(state.map, t.addr))}</strong> <span class="muted small">${esc(geom(t).name)}</span>
+        <div class="muted small">Running ${esc(t.fw)} · latest ${esc(u.img.fw)}</div>
+        <div class="muted small">This tile updates over its own USB socket. Download the file, unplug the tile from everything, hold its BOOT button while you
+          plug it into this computer, and drag the file onto the RPI-RP2 drive. Its scenes stay.</div>
+      </div>
+      <a class="button" href="${FW}${esc(u.img.file)}" download>${u.newer ? `Download ${esc(u.img.fw)}` : 'Download again'}</a>
+    </div>`;
+}
+
 function tileCard(t) {
+  const usb = t.state === 'online' ? usbFirmware(t, manifest, state.hello?.proto ?? 1) : null;
+  if (usb) return usbCard(t, usb);
   const known = lastLeds(t);
   const f = tileFirmware(t, manifest, state.hello?.proto ?? 1, known);
   const stuck = t.state === 'boot';
@@ -178,6 +195,7 @@ export function render(root) {
     if (el.dataset.install) {
       const [a, fw] = el.dataset.install.split(','), addr = +a;
       const t = state.tiles.find(x => x.addr === addr);
+      if (!t) return;
       const v = tileVersions(t, manifest, state.hello?.proto ?? 1).find(x => x.img.fw === fw);
       if (!v) return;
       if (v.rel !== 'newer' && !confirm(`Put ${fw} on ${tileTitle(state.map, addr)}? It runs ${t.fw} now${v.rel === 'older' ? `, so this goes back a version: anything ${t.fw} added is off until you update again` : ''}.`)) return;
@@ -186,6 +204,7 @@ export function render(root) {
     if (el.dataset.rescue) {
       const [a, file] = el.dataset.rescue.split(','), addr = +a;
       const t = state.tiles.find(x => x.addr === addr);
+      if (!t) return;
       const img = tileFirmware(t, manifest, state.hello?.proto ?? 1, lastLeds(t)).choices?.find(i => i.file === file);
       return img ? flash(addr, img) : undefined;
     }

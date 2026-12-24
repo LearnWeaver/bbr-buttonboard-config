@@ -10,8 +10,10 @@
 import { state, pushMap, setStatus, render as rerender, refreshTiles } from '../app.js';
 import { inputTiles, keyBtns, withKeyButton, withKeyButtons, groupOf, withoutFromButton, FTC_COMBOS, boundCount, numberUnbound,
          colourOf, withColour, usedBtns, freeBtns, codeFor, PAD_BUTTONS, BTN_MAX, effectOf, pressOf, withEffect, withPress, tileTitle,
-         ownLight, withOwnLight, knobOf, knobUse, axisTakenBy, triggerTakenBy, withKnobAxis, withKnobTrigger, withKnobButtons, withKnobField, SCALES, SCALE_DEFAULT } from '../model.js';
+         ownLight, withOwnLight, knobOf, knobUse, axisTakenBy, triggerTakenBy, withKnobAxis, withFaderAxis, withFaderTrigger, midiTiles, withKnobTrigger, withKnobButtons, withKnobField, SCALES, SCALE_DEFAULT } from '../model.js';
 import { slotOf } from '../../src/xpad.js';
+import { sliderAt } from '../../src/slider.js';
+import { tickSliders, sliderNow, sliderSettings, pushSlider, leaveSliders, sliderClick, sliderChange } from '../sliderui.js';
 import { board, swatches, effects, pressChips, picked, esc } from '../ui.js';
 import { seg7Cells, seg7Fit, seg7Svg } from '../../src/seg7.js';
 
@@ -59,10 +61,12 @@ async function showDigits(root, addr) {
 }
 
 export function enter() { comboMode = false; }
+export const leave = leaveSliders;
 export function onPress(k) { state.sel = k; rerender(); }
 
 // Live knob positions without a rebuild.
 export function tick(root) {
+  tickSliders(root);
   for (const el of root.querySelectorAll('[data-pos]')) {
     const [a, i] = el.dataset.pos.split(',').map(Number);
     el.textContent = state.tiles.find(t => t.addr === a)?.encPos?.[i] ?? '–';
@@ -156,7 +160,7 @@ function knobPanel(t, i, ftc) {
       <div class="code"><span>In your robot code</span><code>panel.getRawAxis(${e.axis - 1});   // −1.0 to 1.0</code></div>` : ''}
     ${use === 'trigger' ? `
       <div class="chips">${[['lt', 'Left trigger'], ['rt', 'Right trigger']].map(([v, l]) => { const by = triggerTakenBy(state.map, v, addr, i);
-        return `<button class="chip ${e.trigger === v ? 'blue' : ''}" data-trigger="${v}" ${by ? 'disabled' : ''} title="${by ? `already ${esc(tileTitle(state.map, by.addr))}'s knob` : l}">${l}</button>`; }).join('')}</div>
+        return `<button class="chip ${e.trigger === v ? 'blue' : ''}" data-trigger="${v}" ${by ? 'disabled' : ''} title="${by ? `already ${esc(by)}` : l}">${l}</button>`; }).join('')}</div>
       <p class="muted small">Each click moves the trigger one step, so robot code can count turns. That trigger stops working as button ${e.trigger === 'rt' ? 'RT' : 'LT'}.</p>
       <div class="code"><span>In your robot code</span><code>knob.update(gamepad1.${e.trigger === 'rt' ? 'right' : 'left'}_trigger);   // TriggerKnob: the running count</code></div>` : ''}
     ${use === 'buttons' ? `
@@ -164,11 +168,32 @@ function knobPanel(t, i, ftc) {
       <p class="muted small">A short press for each click: good for stepping through modes or presets.</p>` : ''}`;
 }
 
+const sliderUse = (addr, ftc) => { const s = sliderAt(state.map, addr); return ftc ? s?.trigger ?? null : s?.axis <= 4 ? s.axis : 0; };
+
+function sliderPanel(t, ftc) {
+  const { addr } = t, use = sliderUse(addr, ftc);
+  const chip = (v, l, by, on) => `<button class="chip ${on ? 'blue' : ''}" data-slto="${v}" ${by ? 'disabled' : ''} title="${by ? `already ${esc(by)}` : l}">${l}</button>`;
+  return `
+    <span class="eyebrow">Slider on ${esc(tileTitle(state.map, addr))}</span>
+    <h2>${!use ? 'Does nothing' : ftc ? `${use === 'rt' ? 'Right' : 'Left'} trigger` : `Axis ${use}`}</h2>
+    <p class="muted small">Position now: ${sliderNow(t, ftc || !use ? 'percent' : 'axis')}</p>
+    <div class="chips">${ftc ? [['lt', 'Left trigger'], ['rt', 'Right trigger']].map(([v, l]) => chip(v, l, triggerTakenBy(state.map, v, addr, 0), use === v)).join('')
+      : [1, 2, 3, 4].map(a => chip(a, `Axis ${a}`, axisTakenBy(state.map, a, addr, 0), use === a)).join('')}
+      ${use ? chip('', 'Nothing', '', false) : ''}</div>
+    ${!use ? '' : ftc ? `
+      <p class="muted small">The robot reads where the slider is. That trigger stops working as button ${use.toUpperCase()}. If the slider is unplugged it reads 0.</p>
+      <div class="code"><span>In your robot code</span><code>gamepad1.${use === 'rt' ? 'right' : 'left'}_trigger   // 0.0 to 1.0</code></div>` : `
+      <p class="muted small">If the slider is unplugged it reads 0, the middle.</p>
+      <div class="code"><span>In your robot code</span><code>panel.getRawAxis(${use - 1});   // −1.0 to 1.0</code></div>`}
+    ${use ? `<p class="notice small">The robot sees the slider's position from the moment it connects. Use it for a position or a limit, such as arm height or top speed, and do not drive a motor straight from it.</p>` : ''}
+    ${sliderSettings(t)}`;
+}
+
 export function render(root, name) {
   const ftc = name === 'ftc';
   state.setup = name;
-  const tiles = inputTiles(state.tiles);
-  if (!state.sel) { const t = tiles.find(x => x.keys && !x.enc) ?? tiles[0]; state.sel = t ? (t.enc ? { addr: t.addr, knob: 0 } : { addr: t.addr, key: 0 }) : null; }
+  const tiles = midiTiles(state.tiles);
+  if (!state.sel) { const t = tiles.find(x => x.keys && !x.enc) ?? tiles[0]; state.sel = t ? (t.enc ? { addr: t.addr, knob: 0 } : t.axes === 1 ? { addr: t.addr, slider: 0 } : { addr: t.addr, key: 0 }) : null; }
   const s = state.sel;
   const t = tiles.find(x => x.addr === s?.addr);
   const { set, total } = boundCount(state.map, state.tiles);
@@ -195,13 +220,14 @@ export function render(root, name) {
     </div>
     <div class="split wide-panel">
       <section class="card stage" aria-label="Your board">
-        ${board(tiles, { label, led: (a, k) => (keyBtns(state.map, a, k).length ? colourOf(state.map, keyBtns(state.map, a, k)[0]) : ownLight(state.map, a, k)?.rgb ?? ''), sel: s, knobLabel })}
+        ${board(tiles, { label, led: (a, k) => (keyBtns(state.map, a, k).length ? colourOf(state.map, keyBtns(state.map, a, k)[0]) : ownLight(state.map, a, k)?.rgb ?? ''), sel: s, knobLabel,
+          sliderLabel: (a) => { const u = sliderUse(a, ftc); return !u ? 'Slider' : ftc ? u.toUpperCase() : `Axis ${u}`; } })}
         ${displays(s)}
       </section>
       <aside class="card panel">
         <a class="button primary big" href="#pictures">Next: pictures, score and scenes</a>
         ${s?.disp && segTiles().some(x => x.addr === s.disp) ? dispPanel(segTiles().find(x => x.addr === s.disp))
-          : !t ? '<p class="muted">No keys or knobs to set.</p>' : s.knob != null ? knobPanel(t, s.knob, ftc) : keyPanel(t, s, ftc, name)}
+          : !t ? '<p class="muted">No keys or knobs to set.</p>' : s.slider != null ? sliderPanel(t, ftc) : s.knob != null ? knobPanel(t, s.knob, ftc) : keyPanel(t, s, ftc, name)}
       </aside>
     </div>
     <div class="foot">
@@ -209,14 +235,21 @@ export function render(root, name) {
       <a href="#save">Skip extras and save</a>
     </div>`;
 
+  tick(root);
   root.onclick = async (e) => {
-    const el = e.target.closest('[data-key],[data-knob],[data-disp],#segshow,[data-btn],[data-preset],[data-ungroup],#combo,[data-rgb],[data-fx],[data-press],#number,[data-use],[data-axis],[data-trigger],#invert,#zero');
+    if (sliderClick(e.target)) return;
+    const el = e.target.closest('[data-key],[data-knob],[data-slider],[data-slto],[data-disp],#segshow,[data-btn],[data-preset],[data-ungroup],#combo,[data-rgb],[data-fx],[data-press],#number,[data-use],[data-axis],[data-trigger],#invert,#zero');
     if (!el || el.disabled) return;
     if (el.dataset.disp) { state.sel = { disp: +el.dataset.disp }; return rerender(); }
     if (el.id === 'segshow') return showDigits(root, s.disp);
     if (el.id === 'number') return pushMap(m => numberUnbound(m, state.tiles), 'Every key has a button now');
     const p = picked(el);
     if (p) { state.sel = p; return rerender(); }
+    if (el.dataset.slto != null) {
+      const v = el.dataset.slto;
+      return pushSlider(s.addr, m => (ftc ? withFaderTrigger(m, s.addr, v || null) : withFaderAxis(m, s.addr, +v)),
+        !v ? 'The slider does nothing' : ftc ? `The slider is the ${v === 'rt' ? 'right' : 'left'} trigger` : `The slider is axis ${v}`);
+    }
     if (el.id === 'combo') { comboMode = !comboMode; return rerender(); }
     const k = s?.key != null ? s : null, kn = s?.knob != null ? s : null;
     const mine = k ? keyBtns(state.map, k.addr, k.key) : [];
@@ -250,12 +283,12 @@ export function render(root, name) {
       if (u === 'none') return pushMap(m => withKnobButtons(withKnobTrigger(withKnobAxis(m, addr, i, 0), addr, i, null), addr, i, 0, 0), 'The knob does nothing');
       if (u === 'axis') {
         const a = [1, 2, 3, 4].find(x => !axisTakenBy(state.map, x, addr, i));
-        if (!a) { setStatus('All four axes are taken: free one on another knob or stick first', 'fault'); return rerender(); }
+        if (!a) { setStatus('All four axes are taken: free one on another knob, slider or stick first', 'fault'); return rerender(); }
         return pushMap(m => withKnobAxis(m, addr, i, a), `The knob is axis ${a}`);
       }
       if (u === 'trigger') {
         const tr = ['rt', 'lt'].find(x => !triggerTakenBy(state.map, x, addr, i));
-        if (!tr) { setStatus('Both triggers are counting other knobs', 'fault'); return rerender(); }
+        if (!tr) { setStatus('Both triggers are in use: free one first', 'fault'); return rerender(); }
         return pushMap(m => withKnobTrigger(m, addr, i, tr), `The knob counts on ${tr === 'rt' ? 'the right' : 'the left'} trigger`);
       }
       // buttons: in this mode the axis or trigger must not win, so take it off
@@ -274,6 +307,7 @@ export function render(root, name) {
   };
   root.onkeydown = (e) => { if (e.key === 'Enter' && e.target.id === 'segtry' && state.sel?.disp) showDigits(root, state.sel.disp); };
   root.onchange = (e) => {
+    if (sliderChange(e.target)) return;
     const el = e.target, kn = state.sel?.knob != null ? state.sel : null;
     if (!kn) return;
     if (el.dataset.dir) {

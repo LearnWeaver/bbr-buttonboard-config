@@ -1,7 +1,7 @@
 // The site's firmware list (firmware/manifest.json), fetched once a visit
 // and shared: the Firmware screen uses it, and the start screen and Your board
 // use it to say when there is something to update.
-import { render as rerender, state } from '../app.js';
+import { render as rerender, state, lastLeds } from '../app.js';
 import { tilesToUpdate, mainFirmware } from '../firmware.js';
 
 // beside the page, so relative to it
@@ -29,7 +29,7 @@ export const manifestErr = () => err;
 export function updateNotice() {
   const m = manifestNow();
   if (!m || !state.hello) return '';
-  const tiles = tilesToUpdate(state.tiles, m, state.hello.proto ?? 1).length;
+  const tiles = tilesToUpdate(state.tiles, m, state.hello.proto ?? 1, lastLeds).length;
   const main = !!mainFirmware(state.hello, m)?.newer;
   if (!tiles && !main) return '';
   const what = [main ? 'The main module' : '', tiles ? `${tiles} tile${tiles > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ');

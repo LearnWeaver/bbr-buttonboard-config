@@ -250,7 +250,7 @@ export function countCheck(map) {
   if (c.leds !== undefined && (leds.length < 1 || leds.length > COUNT_MAX_LEDS)) return fail();
 
   const outVars = [], names = new Set(), trig = new Set();
-  const encTrig = new Set((map.enc ?? []).map(e => e.trigger).filter(Boolean));
+  const encTrig = new Set([...(map.enc ?? []), ...(map.slider ?? [])].map(e => e.trigger).filter(Boolean));
   for (const v of vars) {
     if (!isObj(v) || !nameOk(v.name)) return fail(typeof v?.name === 'string' ? { name: v.name } : {});
     const at = { name: v.name };
@@ -599,7 +599,7 @@ export function biobuzz(map, keys, dispAddr, light = true) {
                          { var: 'tips', at: 7, addr: at[2].addr, led: at[2].key, rgb: '00FF00' }] } : {}),
   };
   // an encoder may already hold RT
-  if ((m.enc ?? []).some(e => e.trigger === 'rt')) delete m.count.vars[0].trigger;
+  if ([...(m.enc ?? []), ...(m.slider ?? [])].some(e => e.trigger === 'rt')) delete m.count.vars[0].trigger;
   m.rumble = (m.rumble ?? []).filter(e => !isCountEntry(e));
   if (start) m.rumble.push({ code: start, count: 'reset' });
   if (sixty) m.rumble.push({ code: sixty, count: 'unlock', set: 5 });

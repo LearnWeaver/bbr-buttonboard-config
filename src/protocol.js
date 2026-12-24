@@ -37,6 +37,19 @@ export class ProtocolClient {
     this.listeners = new Map();   // ev name -> Set(cb)
     this.log = [];
     transport.onLine((line) => this._onLine(line));
+    transport.onClose?.(() => this.close('disconnected'));
+  }
+
+  close(reason = 'disconnected') {
+    const err = new Error(reason);
+    if (this.pending) {
+      const job = this.pending;
+      clearTimeout(job.timer);
+      this.pending = null;
+      job.reject(err);
+    }
+    this.xfer = false;
+    while (this.queue.length) this.queue.shift().reject(err);
   }
 
   on(ev, cb) {
@@ -73,7 +86,14 @@ export class ProtocolClient {
     this.pending = job;
     if (job.line === null) return;          // wait-only job: terminal line comes from an in-flight transfer
     this._log('>', job.line);
-    this.t.write(job.line + '\n');
+    Promise.resolve(this.t.write(job.line + '\n')).catch((err) => {
+      if (this.pending !== job) return;
+      clearTimeout(job.timer);
+      this.pending = null;
+      if (job.lock) this.xfer = false;
+      job.reject(err);
+      this._pump();
+    });
   }
 
   _onLine(raw) {
@@ -135,6 +155,10 @@ export class ProtocolClient {
   stickCal(addr, idx = 0) { return this.send(`stick cal ${addr} ${idx}`); }
   stickCalDone()      { return this.send('stick cal done'); }
   stickCalCancel()    { return this.send('stick cal cancel'); }
+  // Sliders, §19.5: the same, but it may start with the fader anywhere
+  sliderCal(addr, idx = 0) { return this.send(`slider cal ${addr} ${idx}`); }
+  sliderCalDone()     { return this.send('slider cal done'); }
+  sliderCalCancel()   { return this.send('slider cal cancel'); }
   mapGet()            { return this.send('map get'); }
   mapSet(map)         { return this.send(`map set ${JSON.stringify(map)}`); }
   save()              { return this.send('save', { timeoutMs: 10000 }); }
@@ -160,6 +184,9 @@ export class ProtocolClient {
   // broadcast panic button. Volume is not here: it lives in the map.
   soundPlay(addr, notes, repeat = 1) { return this.send(`sound ${addr} play ${notes} repeat ${repeat}`); }
   soundStop(addr = 'all') { return this.send(`sound ${addr} stop`); }
+  // DMX tiles (§20.7). `info` waits for the tile; the rest are fire-and-forget.
+  dmxInfo(addr, scene) { return this.send(`dmx ${addr} info ${scene}`); }
+  dmxGo(addr, scene, cue = 0) { return this.send(`dmx ${addr} go ${scene} ${cue}`); }
   dispShow(addr)      { return this._disp(`disp ${addr} show`); }
   dispContrast(addr, level) { return this._disp(`disp ${addr} contrast ${level}`); }
   // One image chunk (§14.8). A picture has no commit: it goes straight at the
@@ -318,6 +345,7 @@ export class ProtocolClient {
   // is upper-case hex. Progress events drive flow control: the next chunk is
   // written only after the board acknowledges the previous one.
   async flash(addr, image, crc16, onProgress = () => {}) {
+    if (!image?.length) throw new Error('empty firmware image');
     let ready;
     try {
       ready = await this.send(`flash ${addr} ${image.length} ${crc16}`, { timeoutMs: 10000, lock: true });
@@ -325,30 +353,52 @@ export class ProtocolClient {
       this.xfer = false; this._pump();
       throw e;
     }
+    if (ready?.ready !== true) {
+      this.xfer = false; this._pump();
+      throw new Error('flash refused: missing ready');
+    }
     const chunk = ready.chunk ?? 64;
-    let sent = 0;
+    if (!Number.isInteger(chunk) || chunk < 1) {
+      this.xfer = false; this._pump();
+      throw new Error(`bad flash chunk size: ${chunk}`);
+    }
+    let sent = 0, job;
     // The terminal ok line for the whole transfer arrives after the last
     // progress event. This job becomes `pending` directly rather than going
     // through the queue, which `xfer` is holding shut.
     const done = new Promise((resolve, reject) => {
-      const job = { line: null, resolve, reject, events: [] };
+      job = { line: null, resolve, reject, events: [] };
       job.timer = setTimeout(() => {
-        this.pending = null;
+        if (this.pending === job) this.pending = null;
         reject(new Error(`timeout: flash ${addr}`));
       }, 120000);
       this.pending = job;
     });
+    const fail = (err) => {
+      if (this.pending !== job) return;
+      clearTimeout(job.timer);
+      this.pending = null;
+      job.reject(err);
+    };
+    const sendChunk = () => {
+      const part = image.subarray(sent, sent + chunk);
+      sent += part.length;
+      Promise.resolve(
+        this.t.write(Array.from(part, b => b.toString(16).padStart(2, '0')).join('').toUpperCase() + '\n')
+      ).catch(fail);
+    };
     const off = this.on('progress', (ev) => {
       onProgress(ev.done, ev.total);
       if (sent < image.length) sendChunk();
     });
-    const sendChunk = () => {
-      const part = image.subarray(sent, sent + chunk);
-      sent += part.length;
-      this.t.write(Array.from(part, b => b.toString(16).padStart(2, '0')).join('').toUpperCase() + '\n');
-    };
     sendChunk();
-    try { return await done; } finally { off(); this.xfer = false; this._pump(); }
+    try {
+      const res = await done;
+      if (sent !== image.length) throw new Error(`incomplete flash: sent ${sent} of ${image.length}`);
+      return res;
+    } finally {
+      off(); this.xfer = false; this._pump();
+    }
   }
 }
 

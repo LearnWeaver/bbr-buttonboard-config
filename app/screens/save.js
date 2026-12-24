@@ -5,9 +5,12 @@
 import { state, setStatus, render as rerender, refreshMap } from '../app.js';
 import { SETUPS, tileTitle, keysOf, btnOfKey, keyActionOf, knobActions, inputTiles, setupOfHello, keyMidiOf, knobMidiOf, setupWords } from '../model.js';
 import { midiText } from '../../src/midi.js';
+import { faderTiles, sliderAt, sliderMidiOf } from '../../src/slider.js';
 import { actionText } from '../../src/desk.js';
 import { slotOf } from '../../src/xpad.js';
 import { esc } from '../ui.js';
+import { lightJob } from '../../src/dmx.js';
+import { jobWords } from './lighting.js';
 
 let step = 'review';
 
@@ -30,6 +33,7 @@ function summary(setup) {
       const v = knobMidiOf(state.map, t.addr, i);
       if (v) rows.push([`${tileTitle(state.map, t.addr)} · turning knob ${i + 1}`, `${midiText(v)}, relative`]);
     }
+    for (const t of faderTiles(state.tiles)) rows.push([`${tileTitle(state.map, t.addr)} · moving the slider`, midiText(sliderMidiOf(state.map, t.addr))]);
   } else if (setup === 'ftc' || setup === 'frc') {
     for (const { addr, key } of keysOf(state.tiles)) {
       const b = btnOfKey(state.map, addr, key);
@@ -38,6 +42,13 @@ function summary(setup) {
   } else {
     rows.push(['Buttons', 'numbered along the chain']);
   }
+  if (['ftc', 'frc', 'sim'].includes(setup)) for (const t of faderTiles(state.tiles)) {
+    const s = sliderAt(state.map, t.addr);
+    const v = setup === 'ftc' ? { lt: 'Left trigger', rt: 'Right trigger' }[s?.trigger] : s?.axis && (setup === 'sim' || s.axis <= 4) ? `Axis ${s.axis}` : '';
+    rows.push([`${tileTitle(state.map, t.addr)} · moving the slider`, v || 'nothing']);
+  }
+  for (const { addr, key } of state.map?.dmx?.keys ?? []) rows.push([`${tileTitle(state.map, addr)} · key ${key + 1}, lights`, jobWords(lightJob(state.map, addr, key))]);
+  if (state.map?.dmx?.level) rows.push([`${tileTitle(state.map, state.map.dmx.level.addr)}, lights`, 'Brightness']);
   return rows;
 }
 

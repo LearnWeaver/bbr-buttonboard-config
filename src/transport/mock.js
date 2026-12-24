@@ -8,10 +8,12 @@ import { defaultDebounce } from '../tilegeom.js';
 import { namesCheck } from '../names.js';
 import { hidCheck } from '../desk.js';
 import { midiCheck, encMidiCheck } from '../midi.js';
-import { simCheck } from '../sim.js';
+import { simCheck, SIM_AXES } from '../sim.js';
 import { heartbeatCheck } from '../heartbeat.js';
 import { soundCheck } from '../sound.js';
 import { withoutTile, withTilesSwapped } from '../forget.js';
+import { sliderCheck, SLIDER_CAL_MIN_TRAVEL } from '../slider.js';
+import { dmxCheck } from '../dmx.js';
 import { countCheck, initialValues, pressKey, applyCountRumble } from '../count.js';
 import { decodeXinputOut, rumblePacket, playerPacket, sdkByte, validateBinds,
          bindsOf, textsOf, isLedEntry, isTextEntry, applyLedActions, liveTileKey, mapFits } from '../rumble.js';
@@ -40,7 +42,7 @@ function stickMapError(m) {
     const s = sticks[i];
     if (typeof s !== 'object' || s === null || Array.isArray(s)) return 'stick';
     const idx = s.idx ?? 0, x = s.x ?? 0, y = s.y ?? 0;
-    if (!uint(s.addr, 31) || s.addr < 1 || !uint(idx, 1) || !uint(x, 4) || !uint(y, 4)) return 'stick';
+    if (!uint(s.addr, 31) || s.addr < 1 || !uint(idx, 1) || !uint(x, SIM_AXES) || !uint(y, SIM_AXES)) return 'stick';
     if (!x !== !y || (x && x === y)) return 'stick';
     if (s.xinput !== undefined && s.xinput !== 'left' && s.xinput !== 'right') return 'stick';
     for (const f of ['invertX', 'invertY']) if (s[f] !== undefined && typeof s[f] !== 'boolean') return 'stick';
@@ -136,7 +138,15 @@ export class MockTransport {
       { addr: 15, type: 'mx6', uid: '6A0C15', uidFull: '6A0C1500112233445566'.slice(0,20), fw: '1.0.1', proto: 1, keys: 0, leds: 0, caps: 3, state: 'cached', crcErr: 0, missed: 0, lastSeen: null, pressed: [], debounce: 5 },
       // the two-digit twin of the seg4 above (§14.11), so both widths show
       { addr: 14, type: 'seg2', uid: '5E6200', uidFull: '5E620000112233445566'.slice(0,20), fw: '0.4.1', proto: 1, keys: 0, leds: 0, enc: 0, caps: 19, cols: 2, rows: 1, seg: true, state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [], debounce: 5 },
+      // A DMX tile (§20): CAP_BOOTLOADER and, in the second byte, CAP2_DMX. Its scenes are dmxShow below.
+      { addr: 16, type: 'dmx1', uid: 'D3A101', uidFull: 'D3A10100112233445566'.slice(0,20), fw: '0.5.3', proto: 1, keys: 0, leds: 0, enc: 0, caps: 3, dmx: true, scene: null, state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [] },
+      // One fader (§19)
+      { addr: 17, type: 'slider1', uid: '51DE01', uidFull: '51DE0100112233445566'.slice(0,20), fw: '0.5.3', proto: 1, keys: 0, leds: 0, enc: 0, caps: 131, axes: 1, axisRaw: [32768], state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [] },
     ];
+    // The show on the DMX tile, by scene number; the gap is one deleted in the lighting app.
+    this.dmxFog = true;                  // the show's hold 0 is fog
+    this.dmxShow = [['Bright white', 1], ['Lights off', 1], ['Red', 1], ['', 1], ['Blue', 1], ['Colour fade', 3, true], ['Head circles', 1]]
+      .map(([name, cues, loop]) => ({ name, cues, loop: !!loop }));
     this.map = { v: 1, name: 'mock layout', bind: [
       { btn: 1, addr: 1, key: 0 }, { btn: 1, addr: 1, key: 1 }, { btn: 1, addr: 1, key: 3 }, { btn: 1, addr: 1, key: 4 },   // 2x2 group
       { btn: 2, addr: 1, key: 2 }, { btn: 7, addr: 2, key: 0 }, { btn: 8, addr: 2, key: 1 },
@@ -201,7 +211,8 @@ export class MockTransport {
    * asks a person to do.
    */
   _stickStep() {
-    const t = this.tiles.find(x => x.axes);
+    this._sliderStep();
+    const t = this.tiles.find(x => x.axes === 2);
     if (!t || t.state !== 'online') return;
     const now = performance.now();
     this.stickT += STICK_STEP_MS;
@@ -222,6 +233,41 @@ export class MockTransport {
     // §17.3: centred in bind mode and while this stick is being calibrated.
     const held = this.bindPending || (c && c.addr === t.addr);
     t.stick = [held ? [0, 0] : stickOutput(t.axisRaw, stickAt(this.map, t.addr, 0), this.usb)];
+  }
+
+  // The fake fader creeps up and down between stops a little short of the
+  // ends, as a real track's are; a calibration sweeps it quickly.
+  _sliderStep() {
+    const t = this.tiles.find(x => x.axes === 1);
+    if (!t || t.state !== 'online') return;
+    this.sliderT = (this.sliderT ?? 0) + STICK_STEP_MS * (this.sliderCal ? 8 : 1);
+    t.axisRaw = [Math.round(32768 + 31500 * Math.sin(this.sliderT / 3000))];
+    const c = this.sliderCal;
+    if (c) { c.lo = Math.min(c.lo, t.axisRaw[0]); c.hi = Math.max(c.hi, t.axisRaw[0]); }
+  }
+
+  // `slider cal …` (§19.5), as lineproto.c's cmd_slider answers it.
+  _sliderCal(a, ok, err) {
+    if (a[0] !== 'cal' || a.length < 2) return err('args');
+    if (a[1] === 'cancel' && a.length === 2) { this.sliderCal = this.stickCal = null; return ok(); }
+    if (a[1] === 'done' && a.length === 2) {
+      const c = this.sliderCal;
+      if (!c) return err('args');
+      this.sliderCal = null;
+      if (this.tiles.find(x => x.addr === c.addr)?.state !== 'online') return err('lost');
+      if (c.hi - c.lo < SLIDER_CAL_MIN_TRAVEL) return err('range');
+      this.map.slider = this.map.slider ?? [];
+      let s = this.map.slider.find(x => x.addr === c.addr && x.idx === c.idx);
+      if (!s) { s = { addr: c.addr, idx: c.idx, invert: false }; this.map.slider.push(s); }
+      s.cal = [c.lo, c.hi];
+      return ok({ addr: c.addr, idx: c.idx, cal: s.cal });
+    }
+    const t = this.tiles.find(x => x.addr === +a[1]), idx = a.length > 2 ? +a[2] : 0;
+    if (a.length > 3 || !t || !(idx >= 0 && idx < (t.axes ?? 0))) return err('args');
+    if (t.state !== 'online') return err('lost');
+    this.stickCal = null;
+    this.sliderCal = { addr: t.addr, idx, lo: t.axisRaw[idx], hi: t.axisRaw[idx] };
+    return ok({ cal: 'started' });
   }
 
   // `stick cal …` (§17.6), as lineproto.c's cmd_stick answers it.
@@ -253,6 +299,7 @@ export class MockTransport {
     this.stickPush = null;
     t.axisRaw = [...this.stickRest];
     const r = t.axisRaw.slice(2 * idx, 2 * idx + 2);
+    this.sliderCal = null;
     this.stickCal = { addr, idx, v: [r[0], r[0], r[0], r[1], r[1], r[1]] };
     return ok({ cal: 'started' });
   }
@@ -660,6 +707,12 @@ export class MockTransport {
           const sim = simCheck(m.sim);                   // map.c (§8.11)
           if (sim.err) return err(sim.err);
           if (sim.canonical) m.sim = sim.canonical; else delete m.sim;
+          const sl = sliderCheck(m.slider, m);            // map.c (§19.5)
+          if (sl.err) return err(sl.err, sl.addr ? { addr: sl.addr, key: sl.key } : {});
+          if (sl.canonical) m.slider = sl.canonical; else delete m.slider;
+          const dmx = dmxCheck(m.dmx, this.tiles);       // map.c (§20.7)
+          if (dmx.err) return err(dmx.err, dmx.addr ? { addr: dmx.addr, key: dmx.key } : {});
+          if (dmx.canonical) m.dmx = dmx.canonical; else delete m.dmx;
           const midi = midiCheck(m.midi);                // map.c (§8.10)
           if (midi.err) return err(midi.err, midi.btn ? { btn: midi.btn } : {});
           if (midi.canonical) m.midi = midi.canonical; else delete m.midi;
@@ -720,6 +773,7 @@ export class MockTransport {
         return ok();
       }
       case 'stick': return this._stickCal(a, ok, err);
+      case 'slider': return this._sliderCal(a, ok, err);
       case 'bind': {
         if (a[0] === 'cancel') { this.bindPending = null; return ok(); }
         if (a[0] === 'stick') {                             // §17.6: waits for a deflection
@@ -918,6 +972,24 @@ export class MockTransport {
         }
         return a.length === 3 && /^\d+$/.test(a[1]) && /^\d+$/.test(a[2]) && +a[1] !== 0 && hz(+a[1]) && dur(+a[2])
           ? ok() : err('args');
+      }
+      case 'dmx': {                                    // §20.7
+        const t = a[0] === 'all' ? null : this.tiles.find(x => x.addr === +a[0]);
+        if (a.length < 2 || (a[0] !== 'all' && !t?.dmx)) return err('args');
+        const num = (s) => /^\d+$/.test(s ?? '') && +s <= 255;
+        if (a[1] === 'info') {
+          if (!t || a.length !== 3 || !num(a[2])) return err('args');
+          if (!this.dmxShow.length) return err('tile', { nak: 3 });
+          const s = this.dmxShow[+a[2]];
+          return s ? ok({ scene: +a[2], ...s, ...(this.dmxFog ? { fog: true } : {}), scenes: this.dmxShow.length }) : err('args');
+        }
+        if (a[1] === 'go') {
+          if ((a.length !== 3 && a.length !== 4) || !a.slice(2).every(num)) return err('args');
+          for (const x of t ? [t] : this.tiles.filter(y => y.dmx)) if (this.dmxShow[+a[2]]) { x.scene = +a[2]; x.cue = +(a[3] ?? 0); }
+          return ok();
+        }
+        if (['next', 'back', 'release', 'blackout', 'level', 'hold', 'lost'].includes(a[1])) return ok();
+        return err('args');
       }
       case 'led': {
         // The per-button form, `led tile` (keyed as applyLedActions keys a
