@@ -1,0 +1,19 @@
+{"pages": [
+  {"name": "Media", "buttons": [
+    {"label": "Back", "icon": "prev", "colour": "#7A3FB0", "media": "prev"},
+    {"label": "Play", "icon": "play", "colour": "#B0307F", "media": "play"},
+    {"label": "Next", "icon": "next", "colour": "#7A3FB0", "media": "next"},
+    {"label": "Quieter", "icon": "vol_down", "colour": "#1F7A8C", "volume": -6},
+    {"label": "Mute", "icon": "mute", "colour": "#B4541A", "volume": "mute"},
+    {"label": "Louder", "icon": "vol_up", "colour": "#1F7A8C", "volume": 6}
+  ]},
+  {"name": "Shortcuts", "buttons": [
+    {"label": "Copy", "icon": "book", "colour": "#1E6FD9", "keys": "cmd+c"},
+    {"label": "Paste", "icon": "check", "colour": "#1E6FD9", "keys": "cmd+v"},
+    {"label": "Undo", "icon": "pencil", "colour": "#4A5160", "keys": "cmd+z"},
+    {"label": "Search", "icon": "globe", "colour": "#3A64C8", "keys": "cmd+space"},
+    {"label": "Screenshot", "icon": "camera", "colour": "#1F9D4D", "keys": "cmd+shift+4"},
+    {"label": "New tab", "icon": "star", "colour": "#B4541A", "keys": "cmd+t"},
+    {"label": "Lock", "icon": "lock", "colour": "#C8372D", "keys": "ctrl+cmd+q"}
+  ]}
+]}

@@ -1,0 +1,28 @@
+{"pages": [
+  {"name": "Apps", "buttons": [
+    {"label": "Safari", "icon": "globe", "colour": "#1E6FD9", "app": "Safari"},
+    {"label": "Mail", "icon": "mail", "colour": "#0E8FB3", "app": "Mail"},
+    {"label": "Calendar", "icon": "calendar", "colour": "#C8372D", "app": "Calendar"},
+    {"label": "Messages", "icon": "chat", "colour": "#1F9D4D", "app": "Messages"},
+    {"label": "Finder", "icon": "folder", "colour": "#3A64C8", "app": "Finder"},
+    {"label": "Terminal", "icon": "terminal", "colour": "#4A5160", "app": "Terminal"},
+    {"label": "Settings", "icon": "gear", "colour": "#6B7280", "app": "System Settings"},
+    {"label": "Screen off", "icon": "moon", "colour": "#5B3FA8", "system": "screen_off"}
+  ]},
+  {"name": "Media", "buttons": [
+    {"label": "Back", "icon": "prev", "colour": "#7A3FB0", "media": "prev"},
+    {"label": "Play", "icon": "play", "colour": "#B0307F", "media": "play"},
+    {"label": "Next", "icon": "next", "colour": "#7A3FB0", "media": "next"},
+    {"label": "Quieter", "icon": "vol_down", "colour": "#1F7A8C", "volume": -6},
+    {"label": "Mute", "icon": "mute", "colour": "#B4541A", "volume": "mute"},
+    {"label": "Louder", "icon": "vol_up", "colour": "#1F7A8C", "volume": 6},
+    {"label": "Music", "icon": "music", "colour": "#C8372D", "app": "Music"},
+    null
+  ]},
+  {"name": "Sites", "buttons": [
+    {"label": "Button Board", "icon": "grid", "colour": "#1E6FD9", "url": "https://bbrbuttonboard.com"},
+    {"label": "Media Pad", "icon": "music", "colour": "#7A3FB0", "url": "https://bbrmediapad.com"},
+    {"label": "Info Panel", "icon": "calendar", "colour": "#1F9D4D", "url": "https://bbrinfopanel.com"},
+    {"label": "Lighting", "icon": "star", "colour": "#B4541A", "url": "https://bbrlighting.com"}
+  ]}
+]}

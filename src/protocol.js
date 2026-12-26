@@ -50,6 +50,7 @@ export class ProtocolClient {
     }
     this.xfer = false;
     while (this.queue.length) this.queue.shift().reject(err);
+    this.onGone?.();
   }
 
   on(ev, cb) {

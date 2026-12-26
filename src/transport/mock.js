@@ -94,7 +94,8 @@ export class MockTransport {
   // rumble injector below exists here and nowhere else, so Configure offers
   // its control only against the fake board.
   isMock = true;
-  constructor() {
+  /** `touch` adds a disp4, which the demo board leaves out until there is one to buy. */
+  constructor({ touch = false } = {}) {
     this.lineCb = () => {};
     this.usb = 'frc';
     this.pixel = true;                     // §8.6 status pixel
@@ -143,6 +144,7 @@ export class MockTransport {
       // One fader (§19)
       { addr: 17, type: 'slider1', uid: '51DE01', uidFull: '51DE0100112233445566'.slice(0,20), fw: '0.5.3', proto: 1, keys: 0, leds: 0, enc: 0, caps: 131, axes: 1, axisRaw: [32768], state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [] },
     ];
+    if (touch) this.tiles.push({ addr: 18, type: 'disp4', uid: 'D40001', uidFull: '00000000D40001D40001', fw: '0.2.0', proto: 1, keys: 16, leds: 0, enc: 0, caps: 80, cols: 20, rows: 8, pxW: 240, pxH: 240, slots: 32, draw: true, state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [], debounce: 0 });
     // The show on the DMX tile, by scene number; the gap is one deleted in the lighting app.
     this.dmxFog = true;                  // the show's hold 0 is fog
     this.dmxShow = [['Bright white', 1], ['Lights off', 1], ['Red', 1], ['', 1], ['Blue', 1], ['Colour fade', 3, true], ['Head circles', 1]]

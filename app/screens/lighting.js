@@ -29,11 +29,18 @@ const ABOUT = {
 const NO_FOG = 'The show on the DMX tile has no fog in it. Add your fog machine in Button Board Lighting and press Save to tile there. If you have done that, update the main module.';
 const SCENE_KINDS = ['go', 'next', 'back'];
 
+/** The scenes on DMX tile `t`, asked for the first time: a list, 'reading' or 'failed'. The Touch screen page uses it too. */
+export function scenesOn(t) { load(t); return t && scenesOf.get(t.uid); }
+export const forgetScenes = () => scenesOf.clear();
+
 function load(t) {
   if (!t || scenesOf.has(t.uid)) return;
   scenesOf.set(t.uid, 'reading');
   readScenes(state.client, t.addr).then(s => scenesOf.set(t.uid, s), () => scenesOf.set(t.uid, 'failed'))
-    .then(() => { if (location.hash === '#lighting') rerender(); });
+    .then(() => {
+      const typing = location.hash === '#deck' && document.activeElement?.matches('input');    // it would lose its place
+      if (['#lighting', '#deck'].includes(location.hash) && !typing) rerender();
+    });
 }
 
 /** A scene's name, for lines about it here and on the Save screen; the number until the tile has been read. */

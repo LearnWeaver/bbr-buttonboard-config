@@ -36,7 +36,7 @@ const TYPES = {
   // §19 (draft): one fader and no keys; nothing in the app drives it yet.
   slider1:    { cols: 1, shape: 'square', name: 'Slider' },
   // §14.13 (draft): a bought ESP32-S3 board, not a grid tile; nine touch zones are its keys.
-  disp4:      { cols: 1, shape: 'square', name: 'Touch display (4")' },
+  disp4:      { cols: 3, shape: 'square', name: 'Touch display (4")' },
   // §20 (draft): DMX512 lighting controller tile, no keys.
   dmx1:       { cols: 1, shape: 'square', name: 'DMX512 lighting' },
 };
