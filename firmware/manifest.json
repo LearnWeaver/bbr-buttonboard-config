@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated": "2026-12-24T10:02:50Z",
+  "generated": "2026-12-26T00:26:21Z",
   "images": [
     {
       "type": "arc4",
@@ -1852,10 +1852,10 @@
     }
   ],
   "main": {
-    "fw": "0.6.0",
-    "build": "466c58c",
-    "file": "bb_main-0.6.0.uf2",
-    "size": 368640,
+    "fw": "0.7.0",
+    "build": "58a97cc",
+    "file": "bb_main-0.7.0.uf2",
+    "size": 373760,
     "proto": 1,
     "notes": ""
   },
