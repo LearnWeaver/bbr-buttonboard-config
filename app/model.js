@@ -531,8 +531,8 @@ export function stickStart(map, tiles) {
 
 // ---- the board itself (Your board screen) ----
 
-/** Display tiles that can be fitted upside down (§9.5's disp.rotate): disp1, disp2, disp3 and the seven-segment tiles. */
-export const rotatable = (t) => ['disp1', 'disp2', 'disp3', 'seg2', 'seg4'].includes(t.type);
+/** Display tiles that can be fitted upside down (§9.5's disp.rotate): disp1, disp2, disp3, disp4 (its touch zones turn too) and the seven-segment tiles. */
+export const rotatable = (t) => ['disp1', 'disp2', 'disp3', 'disp4', 'seg2', 'seg4'].includes(t.type);
 export const isUpsideDown = (map, addr) => map?.disp?.[addr]?.rotate === 180;
 
 /** The map with tile `addr`'s screen upside down or not, keeping the rest of its `disp` entry. */
