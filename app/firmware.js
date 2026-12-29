@@ -57,12 +57,13 @@ export const tileVersions = (tile, manifest, proto = 1) => imagesFor(tile, manif
  * The main module versions the site may hold, newest first, as {fw, file}.
  * The manifest names only the latest; make_manifest.py names every one
  * `bb_main-<fw>.uf2`, and a release's tiles and main module share its
- * version, so the versions the tile images carry are the candidates. The
- * screen checks each file is there before offering it.
+ * version, so the versions the tile images carry are candidates, and so are
+ * `mains`, since a release may be the main module alone. The screen checks each file is there before offering it.
  */
 export function mainVersions(manifest) {
   const fws = new Set((manifest?.images ?? []).map(i => i.fw));
   if (manifest?.main?.fw) fws.add(manifest.main.fw);
+  for (const fw of manifest?.mains ?? []) fws.add(fw);
   return [...fws].sort((a, b) => semverCmp(b, a)).map(fw => ({ fw, file: `bb_main-${fw}.uf2` }));
 }
 

@@ -24,7 +24,7 @@ const BASE = new URL('../../decks/', import.meta.url);
 const PALETTE = [['Blue', '#1E6FD9'], ['Teal', '#1F7A8C'], ['Green', '#1F9D4D'], ['Orange', '#B4541A'], ['Red', '#C8372D'],
   ['Pink', '#B0307F'], ['Purple', '#7A3FB0'], ['Indigo', '#3A64C8'], ['Grey', '#6B7280'], ['Slate', '#4A5160']];
 const KINDS = [['keys', 'Press a shortcut'], ['media', 'Control music'], ['volume', 'Change the volume'], ['page', 'Go to a page'],
-  ['light', 'Control the lights'], ['system', 'Lock or sleep'], ['app', 'Open an app'], ['url', 'Open a web page'], ['panel', 'Show the Info Panel']];
+  ['light', 'Control the lights'], ['system', 'Lock or sleep'], ['app', 'Open an app'], ['url', 'Open a web page'], ['panel', 'Show the feeds']];
 const MAC = /Mac|iP/.test(navigator.platform);
 /** Whose shortcuts the deck sends: as it says, else this computer's. */
 const isMac = () => (ed.deck.os ? ed.deck.os === 'mac' : MAC);
@@ -289,7 +289,7 @@ function lightField(b) {
 
 function valueField(b, kind) {
   if (kind === 'light') return lightField(b);
-  if (kind === 'panel') return '<p class="tiny muted">Brings back the BBR Info Panel app\'s feeds. It works while that app is running on the computer.</p>';
+  if (kind === 'panel') return '<p class="tiny muted">Brings back the BBR Desk app\'s feeds. It works while that app is running on the computer.</p>';
   const v = b[kind];
   const pick = (opts) => `<label class="field">Does<select data-value="${kind}">${opts.map(([x, l]) => `<option value="${esc(x)}" ${String(v) === String(x) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
   const type = (label, hint, ph) => `<label class="field">${label}<input data-value="${kind}" value="${esc(v)}" placeholder="${ph}" spellcheck="false" autocomplete="off"><span class="tiny muted">${hint}</span></label>`;

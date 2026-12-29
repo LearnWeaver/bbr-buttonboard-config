@@ -8,7 +8,7 @@ export function render(root) {
   root.innerHTML = `
     <section class="gate">
       ${PANEL ? `<h1>Connect your BBR Info Panel</h1>
-      <p class="lead">Plug the panel into this computer with its USB-C cable, then connect. Quit the BBR Info Panel app
+      <p class="lead">Plug the panel into this computer with its USB-C cable, then connect. Quit the BBR Desk app
         first: only one program can talk to the panel at a time.</p>` : `<h1>Set up your Button Board</h1>
       <p class="lead">Plug the main module into this computer with a USB cable, then connect.</p>`}
       ${supported ? `

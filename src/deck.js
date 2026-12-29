@@ -230,12 +230,12 @@ export function hidOf(b, mac = true) {
 }
 
 /**
- * What the board does for a button: a string to send, {light} for a DMX tile (§20.7), {panel} for the Info Panel app to
+ * What the board does for a button: a string to send, {light} for a DMX tile (§20.7), {panel} for the BBR Desk app to
  * hear (§9.11, `watch`), or null for something only another program can do.
  */
 export const doesOf = (b, mac = true) => ('light' in b ? { light: b.light } : 'panel' in b ? { panel: true } : hidOf(b, mac));
-/** A button that goes back to the Info Panel app's feeds. */
-export const PANEL = { label: 'Info Panel', icon: 'panel', colour: '#1F7A8C', panel: true };
+/** A button that goes back to the BBR Desk app's feeds. */
+export const PANEL = { label: 'Feeds', icon: 'panel', colour: '#1F7A8C', panel: true };
 
 /** The different actions a deck asks the board for, of the DECK_KEYS there are. */
 export function actionsOf(deck, mac = true) {
