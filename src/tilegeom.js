@@ -25,6 +25,8 @@ const TYPES = {
   // exactly one because its panel *is* the key's legend.
   disp1:      { cols: 1, shape: 'square', name: 'Display' },
   screenkey1: { cols: 1, shape: 'square', name: 'Screen key' },
+  // §14.14 (draft): four of them on leads from one board, drawn as the row they are mounted in.
+  screenkey4: { cols: 4, shape: 'square', name: '4 screen keys' },
   disp2:      { cols: 1, shape: 'square', name: 'Colour display' },
   disp3:      { cols: 1, shape: 'square', name: 'Display (8 rows)' },
   seg2:       { cols: 1, shape: 'square', name: '2-digit display' },

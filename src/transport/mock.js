@@ -144,7 +144,7 @@ export class MockTransport {
       // One fader (§19)
       { addr: 17, type: 'slider1', uid: '51DE01', uidFull: '51DE0100112233445566'.slice(0,20), fw: '0.5.3', proto: 1, keys: 0, leds: 0, enc: 0, caps: 131, axes: 1, axisRaw: [32768], state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [] },
     ];
-    if (touch) this.tiles.push({ addr: 18, type: 'disp4', uid: 'D40001', uidFull: '00000000D40001D40001', fw: '0.2.0', proto: 1, keys: 16, leds: 0, enc: 0, caps: 80, cols: 20, rows: 8, pxW: 240, pxH: 240, slots: 32, draw: true, state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [], debounce: 0 });
+    if (touch) this.tiles.push({ addr: 18, type: 'disp4', uid: 'D40001', uidFull: '00000000D40001D40001', fw: '0.6.0', proto: 1, keys: 16, leds: 0, enc: 0, caps: 80, cols: 20, rows: 8, pxW: 240, pxH: 240, slots: 128, draw: true, state: 'online', crcErr: 0, missed: 0, lastSeen: 2, pressed: [], debounce: 0 });
     // The show on the DMX tile, by scene number; the gap is one deleted in the lighting app.
     this.dmxFog = true;                  // the show's hold 0 is fog
     this.dmxShow = [['Bright white', 1], ['Lights off', 1], ['Red', 1], ['', 1], ['Blue', 1], ['Colour fade', 3, true], ['Head circles', 1]]
@@ -601,6 +601,15 @@ export class MockTransport {
       return aux();
     }
 
+    // Part of a stored picture, or a sharp one in a zone (§14.10, §14.13).
+    if (op === 'rect') {
+      const [x, y, w, h] = a.slice(4).map(Number);
+      if (a.length !== 8 || !t.draw || ![x, y, w, h].every(v => Number.isInteger(v) && v >= 0)
+        || !w || !h || x + w > t.pxW || y + h > t.pxH || !this.slots.has(key)) return err('args');
+      if (this.auxQueue >= AUX_QUEUE_DEPTH) return err('busy');
+      return aux();
+    }
+
     if (op === 'erase') {
       if (a.length !== 4) return err('args');
       if (flashBusy()) return err('busy');
@@ -920,6 +929,17 @@ export class MockTransport {
           return Number.isInteger(v) && v >= 0 && v <= 255 ? aux() : err('args');
         }
         if (sub === 'slot') return this._slot(t, a, ok, err, aux);
+        if (sub === 'draw' && a[2] === 'fill') {       // §14.10: up to 16 rectangles, all on the panel
+          const hex = a[4] ?? '';
+          if (!t.draw || a.length !== 5 || !/^[0-9A-Fa-f]{4}$/.test(a[3])) return err('args');
+          if (!hex.length || hex.length % 8 || hex.length > 128) return err('args');
+          if (!/^[0-9A-Fa-f]+$/.test(hex)) return err('hex');
+          for (const r of hex.match(/.{8}/g)) {
+            const [x, y, w, h] = r.match(/../g).map(v => parseInt(v, 16));
+            if (!w || !h || x + w > t.pxW || y + h > t.pxH) return err('args');
+          }
+          return aux();
+        }
         if (sub === 'image') {                        // §14.8
           if (!t.pxW || !t.pxH) return err('args');
           const row = +a[2], attr = +a[3], hex = a[4] ?? '';

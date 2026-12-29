@@ -425,14 +425,10 @@ export function drawnArt(colour, mask) {
   return sharp(4, palette, body);
 }
 
-/** A picture on a button: RGBA, FINE x FINE, cut to the card's shape and to 256 colours. */
-export function pictureArt(rgba) {
-  const seen = new Map(), px = new Uint16Array(FINE * FINE);
-  for (let i = 0; i < px.length; i++) {
-    const a = FINE_CARD[i] * rgba[i * 4 + 3] / 255;
-    px[i] = to565([0, 1, 2].map(k => Math.round(rgba[i * 4 + k] * a)));
-    seen.set(px[i], (seen.get(px[i]) ?? 0) + 1);
-  }
+/** `px`, RGB565, in black and at most `most` other colours: the palette, and each colour's index in it. */
+function fewColours(px, most) {
+  const seen = new Map();
+  for (const c of px) seen.set(c, (seen.get(c) ?? 0) + 1);
   // Median cut: split the box with the widest spread, at the middle of its pixels, until there are enough.
   const parts = (c) => [(c >> 11) * 2, c >> 5 & 63, (c & 31) * 2];
   const box = (list) => {
@@ -442,7 +438,7 @@ export function pictureArt(rgba) {
   };
   const all = [...seen].filter(([c]) => c).map(([c, n]) => ({ c, n, p: parts(c) }));
   const boxes = all.length ? [box(all)] : [];
-  while (boxes.length < 255) {
+  while (boxes.length < most) {
     let k = -1;
     boxes.forEach((b, i) => { if (b.score > 0 && (k < 0 || b.score > boxes[k].score)) k = i; });
     if (k < 0) break;
@@ -458,6 +454,16 @@ export function pictureArt(rgba) {
     for (const e of list) index.set(e.c, palette.length);
     palette.push(Math.min(31, Math.round(r / 2)) << 11 | Math.min(63, Math.round(g)) << 5 | Math.min(31, Math.round(b / 2)) || 0x0020);
   }
+  return { palette, index };
+}
+
+/** A picture on a button: RGBA, FINE x FINE, cut to the card's shape and to 256 colours. */
+export function pictureArt(rgba) {
+  const px = Uint16Array.from({ length: FINE * FINE }, (_, i) => {
+    const a = FINE_CARD[i] * rgba[i * 4 + 3] / 255;
+    return to565([0, 1, 2].map(k => Math.round(rgba[i * 4 + k] * a)));
+  });
+  const { palette, index } = fewColours(px, 255);
   return sharp(8, palette, Uint8Array.from(px, c => index.get(c)));
 }
 
@@ -527,3 +533,39 @@ export function cellFrames(cell, button, mask) {
     add(to565(card.map(c => c + Math.floor((255 - c) * v / 3))), runsOf((x, y) => Math.round(mask[y * CELL + x] * 3 / 255) === v));
   return out;
 }
+
+const ROUGH = 2, ROUGH_COLOURS = 24;                           // a rough picture: zone pixels to a block, and its colours
+
+/** Zone `cell` with a sharp picture's `bytes` in it, roughly, as `cellFrames` gives it; null when they are not one. */
+export function pictureFrames(cell, bytes) {
+  const px = sharpOf(bytes);
+  if (!px) return null;
+  const n = CELL / ROUGH, step = FINE / n, blocks = new Uint16Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const sum = [0, 0, 0];
+    for (let j = 0; j < step; j++) for (let i = 0; i < step; i++) {
+      const v = px[(y * step + j) * FINE + x * step + i];
+      sum[0] += (v >> 11) * 255 / 31; sum[1] += (v >> 5 & 63) * 255 / 63; sum[2] += (v & 31) * 255 / 31;
+    }
+    blocks[y * n + x] = to565(sum.map(c => Math.round(c / (step * step))));
+  }
+  const { palette, index } = fewColours(blocks, ROUGH_COLOURS), out = [], ox = cell % 3 * CELL, oy = Math.floor(cell / 3) * CELL;
+  palette.forEach((colour, k) => {
+    const rects = runsOf((x, y) => index.get(blocks[y * n + x]) === k, n);
+    for (let i = 0; i < rects.length; i += FILLS) out.push({ colour, rects: rects.slice(i, i + FILLS).map(([x, y, w, h]) => [x * ROUGH + ox, y * ROUGH + oy, w * ROUGH, h * ROUGH]) });
+  });
+  return out;
+}
+
+const pictureKey = (crc, len) => `${crc}-${len}`;
+/** The slot of each picture a tile keeps, for `slotOf`. */
+export async function storedPictures(client, tile) {
+  const at = new Map();
+  for (let s = 0; s < deckSlot(tile); s++) {
+    const i = await client.dispSlotInfo(tile.addr, s);
+    if (!i.empty && i.fmt === 'rgb565') at.set(pictureKey(i.crc, i.len), s);
+  }
+  return at;
+}
+/** The slot that holds a sharp picture's `bytes`, or undefined. */
+export const slotOf = (stored, bytes) => stored.get(pictureKey(slotCrc(bytes), bytes.length));

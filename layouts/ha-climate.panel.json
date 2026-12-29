@@ -1,0 +1,13 @@
+{ "v": 1,
+  "name": "ha-climate",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_homeassistant.py's climate: the temperature inside in big digits (outside, when the house has no thermostat), which thermostat when there is more than one, and whether it is heating or cooling; then up to four of its target, the humidity, the temperature outside, and the power the house uses and its solar makes.",
+  "elements": [
+    { "id": "title", "type": "text", "at": [80, 0], "align": "centre", "bind": "climate.title", "max": 13, "colour": "white" },
+    { "id": "temp", "type": "digits", "at": [0, 19], "digit": [20, 38, 5, 4], "count": 3, "bind": "climate.temp", "colour": {"map": "climate.action_k", "heat": "#FF9030", "cool": "#40B0FF", "else": "white"} },
+    { "id": "unit", "type": "text", "at": [74, 19], "bind": "climate.unit", "colour": "#9A9A9A" },
+    { "id": "action", "type": "text", "at": [158, 41], "align": "right", "bind": "climate.action", "max": 7, "colour": {"map": "climate.action_k", "heat": "#FF9030", "cool": "#40B0FF", "else": "#6E7681"} },
+    { "id": "rows", "type": "list", "at": [0, 62], "rows": 4, "pitch": 16, "bind": "climate.rows", "row": [{"id": "name", "type": "text", "at": [2, 0], "bind": "name", "max": 8, "colour": "#9A9A9A"}, {"id": "value", "type": "text", "at": [158, 0], "align": "right", "bind": "value", "max": 6, "colour": {"map": "k", "set": "white", "high": "#FF9030", "power": "#3FD060", "solar": "#FFC400", "else": "#C8C8C8"}}] }
+  ] }

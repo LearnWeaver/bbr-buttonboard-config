@@ -1,0 +1,13 @@
+{ "v": 1,
+  "name": "ha-house",
+  "kind": "draw",
+  "size": [160, 128],
+  "background": "black",
+  "_about": "ds_homeassistant.py's house: a bar that is red for an alarm, smoke, gas or a leak, amber for something open, unlocked or not answering, green only when everything says it is shut, and grey when there is nothing to call shut or Home Assistant does not answer; a row each for the alarm, the locks, the doors, the windows, who is home and the lights, up to five; and the last change seen.",
+  "elements": [
+    { "id": "bar", "type": "fill", "at": [0, 0], "size": [160, 18], "colour": {"map": "house.k", "bad": "#B01018", "warn": "#8A5A00", "ok": "#1A7F37", "else": "#30363D"} },
+    { "id": "title", "type": "text", "at": [80, 1], "align": "centre", "max": 13, "bind": "house.bar", "colour": "white", "paper": {"map": "house.k", "bad": "#B01018", "warn": "#8A5A00", "ok": "#1A7F37", "else": "#30363D"} },
+    { "id": "rows", "type": "list", "at": [0, 21], "rows": 5, "pitch": 17, "bind": "rows", "row": [{"id": "name", "type": "text", "at": [2, 0], "bind": "name", "max": 7, "colour": "#9A9A9A"}, {"id": "value", "type": "text", "at": [158, 0], "align": "right", "bind": "value", "max": 8, "colour": {"map": "k", "bad": "#FF3838", "warn": "#FFB000", "ok": "#3FD060", "home": "#58A6FF", "light": "#FFC400", "else": "#6E7681"}}] },
+    { "id": "rule", "type": "fill", "at": [0, 108], "size": [160, 1], "colour": "#303030" },
+    { "id": "event", "type": "text", "at": [0, 112], "bind": "house.event", "scroll": true, "colour": "#9A9A9A" }
+  ] }
