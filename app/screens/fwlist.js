@@ -33,5 +33,5 @@ export function updateNotice() {
   const main = !!mainFirmware(state.hello, m)?.newer;
   if (!tiles && !main) return '';
   const what = [main ? 'The main module' : '', tiles ? `${tiles} tile${tiles > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ');
-  return `<p class="notice update"><span>${what} ${main || tiles > 1 ? 'have' : 'has'} newer firmware.</span><a class="button" href="#firmware">Update</a></p>`;
+  return `<p class="notice update"><span>${what} ${(main ? 1 : 0) + tiles > 1 ? 'have' : 'has'} newer firmware.</span><a class="button" href="#firmware">Update</a></p>`;
 }

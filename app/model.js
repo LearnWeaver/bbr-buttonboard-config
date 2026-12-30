@@ -27,8 +27,8 @@ export const SETUPS = {
   'stick-frc': { usb: 'frc', name: 'Joystick · FRC' },
 };
 
-/** A setup's name inside a sentence ("your media pad", "your MIDI controller"): lower case, but MIDI stays MIDI. */
-export const setupWords = (setup) => (SETUPS[setup]?.name ?? 'setup').toLowerCase().replace(/\bmidi\b/, 'MIDI');
+/** A setup's name inside a sentence ("your media pad", "your MIDI controller"): lower case, but MIDI, FTC and FRC stay as they are. */
+export const setupWords = (setup) => (SETUPS[setup]?.name ?? 'setup').toLowerCase().replace(/\b(midi|ftc|frc)\b/, w => w.toUpperCase());
 
 /**
  * The setup a board already is, from hello. A mode switched but not yet
