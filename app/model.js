@@ -292,15 +292,19 @@ export const SDK_FIELD = { 1: 'a', 2: 'b', 3: 'x', 4: 'y', 5: 'left_bumper', 6: 
   9: 'left_stick_button', 10: 'right_stick_button', 11: 'dpad_up', 12: 'dpad_down', 13: 'dpad_left', 14: 'dpad_right',
   15: 'left_trigger', 16: 'right_trigger' };
 
-/** The line of robot code that reads button `btn`. */
+/**
+ * The robot code that reads button `btn`, a line for each way of saying it.
+ * WPILib counts joystick buttons from 0 from 2027 and from 1 before, so FRC
+ * gets both: the Driver Station sees the same button either way (PROTOCOL.md §8.4).
+ */
 export function codeFor(setup, btn) {
-  if (!btn) return '';
+  if (!btn) return [];
   if (setup === 'ftc') {
     const f = SDK_FIELD[btn];
-    if (!f) return `// button ${btn} drives a stick to one end`;
-    return btn >= 15 ? `gamepad1.${f}   // 0.0 or 1.0 from a key` : `if (gamepad1.${f}) { … }`;
+    if (!f) return [`// button ${btn} drives a stick to one end`];
+    return [btn >= 15 ? `gamepad1.${f}   // 0.0 or 1.0 from a key` : `if (gamepad1.${f}) { … }`];
   }
-  return `panel.button(${btn}).onTrue(…);`;
+  return [`panel.button(${btn - 1}).onTrue(…);   // WPILib 2027`, `panel.button(${btn}).onTrue(…);   // up to 2026`];
 }
 
 // ---- groups and combos (§9.7) ----

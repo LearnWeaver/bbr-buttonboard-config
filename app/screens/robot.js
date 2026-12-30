@@ -128,7 +128,7 @@ function keyPanel(t, s, ftc, name) {
       <span class="muted small">With no button the key is an indicator: this colour stays lit, keycap or not.</span>
       ${swatches(ownLight(state.map, s.addr, s.key)?.rgb ?? '')}
       ${ownLight(state.map, s.addr, s.key)?.rgb ? effects(ownLight(state.map, s.addr, s.key).fx ?? 'solid') : ''}</div>` : ''}
-    ${first ? `<div class="code"><span>In your robot code</span>${mine.map(n => `<code>${esc(codeFor(name, n))}</code>`).join('')}</div>` : ''}`;
+    ${first ? `<div class="code"><span>In your robot code</span>${mine.flatMap(n => codeFor(name, n)).map(c => `<code>${esc(c)}</code>`).join('')}</div>` : ''}`;
 }
 
 function knobPanel(t, i, ftc) {
